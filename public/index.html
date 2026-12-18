@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Home | Kraphoot</title>
+        <link rel = "stylesheet" href = "css/background.css">
+        <link rel = "stylesheet" href = "css/common.css">
+        <link rel = "stylesheet" href = "css/modal.css">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>  
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Rejoins un quizz</h1>
+
+            <form id="formPlayer" action="/player/">
+                    <div class="form-field">
+                        <label id = "labelPseudo" for="name">Pseudo</label>
+                        <input id = "name" class="inputField" type = "text" name="name" autofocus/>
+                    </div>
+                    <br>
+                    <div class="form-field">
+                        <label id = "labelPin" for="pin">Code PIN du jeu</label>
+                        <input id = "pin" class="inputField" type="number" name="pin"/>
+                    </div>
+                    <br>
+                    <div class="form-field">
+                        <button id = "joinButton" class="kButton">OK, c'est parti !</button>
+                    </div>
+            </form>
+            <br/>
+          
+            <div style="text-align:center"><a href="/create" class="link">Click here to host a Kraphoot!</a></div>
+            
+        </main>  
+
+        <script src = "./socket.io/socket.io.js"></script>
+        <script src = "./js/modalPassword.js"></script>
+    </body>
+</html>

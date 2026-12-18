@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>player | Kraphoot</title>
+        <link rel = "stylesheet" href = "../css/lobby.css">
+        <link rel = "stylesheet" href = "../css/common.css">
+		<link rel = "stylesheet" href = "../css/background.css">
+        <!--<link href="https://fonts.googleapis.com/css?family=Raleway" rel="stylesheet">-->
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <div id="playerWaitingForHost">
+                <h1 id = "title1">Attente de démarrage du jeu par l'organisateur</h1>
+                <h3 id = "title2">Tu vois ton pseudo à l'écran ?</h3>
+                <div class="loader"></div>
+                <br/>
+            </div>
+            <div id="playerError" class="errClass" style="display: none">
+                <h1 id="errorMsg">...</h1>
+            </div>
+            <div id="playerGoHome" style="display: none; text-align: center;"><a href="/" class="errLink">Retour</a></div>
+        </main>
+    </body>
+    <script src = "../socket.io/socket.io.js"></script>
+    <script src = "../../js/libs/kraphoot.js"></script>
+    <script src = "../js/lobby.js"></script>
+    
+</html>

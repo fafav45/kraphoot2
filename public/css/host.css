@@ -1,0 +1,262 @@
+#gamePinText{
+    text-align: center;
+    color: white;
+    /*font-family: 'Tajawal', sans-serif;*/
+    font-size: 50px;
+}
+
+
+#players{
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    font-size: 20px;
+    resize: none;
+}
+
+#playerList {
+    display: none;
+}
+
+
+img#imgqrcode {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.playerBox{
+    min-width: 20%;
+    margin-bottom: 5px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    font-size: 20px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    background-color: white;
+    width: fit-content;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 3px;
+    box-shadow: 2px 2px 5px grey;
+/*
+    opacity: 0.1;
+    transition: opacity .25s ease-in-out;
+    -webkit-transition: opacity .25s ease-in-out;
+    -moz-transition: opacity .25s ease-in-out;
+*/  
+    animation: fadeIn 1s;
+    -webkit-animation: fadeIn 1s;
+    -moz-animation: fadeIn 1s;
+}
+
+#game-list{
+    width: 80%;
+    margin: auto;
+}
+
+.nbPlayers {
+    color: white;
+    text-align: center;
+    font-size: 20px;
+}
+
+#gamePin {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    margin-top: 0px;
+    padding-top: 0px;
+    margin-right: 12px;
+    /*font-family: Raleway, sans-serif;*/
+    font-size: 20px;
+}
+
+#num{
+    /*font-family: 'Tajawal', sans-serif;*/
+    font-size: 35px;
+}
+
+#gameOver{
+    /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    font-size: 20px;
+}
+
+#home{
+    /*color: white;*/
+    text-decoration: none;
+}
+#home:hover{
+    text-decoration:underline;
+}
+
+img.questionPicture {
+    height: 300px;
+    /*height: auto;*/
+    /*max-width: 100%;*/
+    /*flex-wrap: wrap;*/
+}
+
+.winner{
+    /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    font-size: 20px;
+}
+
+#winner1{
+     /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    font-size: 30px;
+    display: none;
+}
+#winner2{
+     /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    font-size: 22px;
+    display: none;
+}
+#winner3{
+     /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    font-size: 20px;
+    display: none;
+}
+#winner4{
+     /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    display: none;
+}
+#winner5{
+     /*font-family: 'Raleway', sans-serif;*/
+    text-align: center;
+    display: none;
+}
+#winnerTitle{
+    text-align: center;
+     /*font-family: 'Raleway', sans-serif;*/
+    font-size: 35px;
+    color: #3399ff;
+}
+.gameButton{
+    /*font-size: 40px;*/
+    font-size: 2em;
+    background-color: white;
+    /*border: solid 1px lightgrey;*/
+    /*margin-bottom: 5px;*/
+    border: none;
+    /*font-family: 'Raleway', sans-serif;*/
+}
+.gameButton:hover{
+    cursor: pointer;
+}
+.gameDescription {
+    padding : 5px;
+}
+.gameDiv{
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border: 1px solid lightgrey; 
+     /*font-family: 'Raleway', sans-serif;*/
+    background-color: white;
+    margin-bottom: 5px;
+    border-radius: 5px;
+}
+#game-list{
+    width: 80%;
+    margin: auto;
+    /*border: solid 1px lightgrey;*/
+}
+
+#footer{
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: black;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.bottomColumn {
+    float: left;
+    width: 33.33%;
+  }
+  
+  /* Clear floats after the columns */
+.bottomRow:after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+.bottomRow {
+    min-height: 50px;
+}
+
+ .rightColumn{
+    text-align: right;
+    margin-right: 1em;
+}
+
+.leftColumn{
+    text-align: left;
+    margin-left: 1em;
+}
+
+.timeLeft
+{
+    display: block;
+    background-color: rgb(70, 134, 41);
+    width: 2.5em;
+    height: 2.5em;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 2.5em;
+	color: white;
+    font-size: 2.5em;
+}
+
+@keyframes scalechange {
+    0% {font-size: 0.5em;}
+    70% {font-size: 1.8em;}
+    100% {font-size: 1.8em;}
+  }
+  
+  .txtanim {
+    animation: scalechange 1100ms;
+  }
+
+
+.clearfix:after {
+    clear: both;
+}
+
+#gameInfos {
+    height:300px;
+}
+
+.hostInfosRow{
+    display: inline-flex;
+    width: 100%;
+    height: 300px;
+    margin-bottom: 6px;
+}
+
+.infosPlayers{
+    color:black;
+    width:100%;
+    text-align: center;
+}
+
+#headButtons {
+    height: 70px;
+    padding-top: 5px;
+}

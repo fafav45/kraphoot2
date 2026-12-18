@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Host | Kraphoot</title>
+        <!-- host_index -->
+        <link rel = "stylesheet" href = "../css/host.css">
+        <link rel = "stylesheet" href = "../css/background.css">
+        <link rel = "stylesheet" href = "../css/common.css">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <a id="back" class="link" onclick="endGame()" href="#">Annuler</a><span style="color: white;"> | </span><a id="edit" class="link" onclick="editGame()" href="#" data-gameid="">Editer</a>
+            <h2 id = "title" class="title">Rejoins le jeu en utilisant ce code PIN: </h2>
+            <h1 id = "gamePinText"></h1><!-- data.pin -->
+            <h3 id="subtitle" class="nbPlayers">Nombre de joueurs: <span id="nbPlayers" class="nbPlayers">0</span></h3>
+
+            <div id="playerList"></div>
+
+            <textarea style = "width: 700px; height: 500px; display:none" readonly id = 'players'></textarea>
+            <br>
+            <button id = 'start' class='kButton' onclick = "startGame()">Démarrer</button>
+            <br>
+            <!-- qrcode -->
+            <div id="divqrcode" style="display: none;">
+                <img src="" alt="QR Code" id="imgqrcode"/>
+            </div>
+
+            <!-- inclure footer ici -->
+            <div id="footer">
+                <div class="bottomRow">
+                    <div class="bottomColumn">
+                        <div class="leftColumn">
+                            <div id="screenIcons" class="screenIcons">
+                                <img id="fullScreenIcon" class="fullScreenIcon" src="/images/fullscreen-alt.svg" onclick="toggleFullScreen();">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottomColumn">
+                        <p id="gamePinTxt"></p>
+                    </div>
+                    <div class="bottomColumn">
+                        <p class="rightColumn" id="questionNum"></p>
+                    </div>
+                </div>
+            </div>
+
+
+        </main>
+        <script src = "../socket.io/socket.io.js"></script>
+        <script src = "../../js/libs/kraphoot.js"></script>
+        <script src = "../js/host.js"></script>
+    </body>
+</html>

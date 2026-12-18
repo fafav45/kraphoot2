@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>upload | Kraphoot</title>
+        <link rel = "stylesheet" href = "../css/nobackground.css">
+		<link rel = "stylesheet" href = "../css/common.css">
+		<link rel = "stylesheet" href = "../css/host.css">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Kraphoot picture upload</h1>
+
+            <h4 id="subtitle" class="subtitle">Selectionnez un fichier ou <a class="link subtitle" href="javascript:history.back()">revenez en arrière </a></h4>
+			
+			<form action="/uploadFileAction" method="post" enctype="multipart/form-data">
+				
+                <div class="form-field">
+                    <label for="quizId">Quizz Id</label>
+                    <input id = "quizId" class="kField" type = "numeric" name="quizId"/>
+                </div>
+                <div class="form-field">
+                    <label for="questionId">Question Id</label>
+                    <input id = "questionId" class="kField" type = "numeric" name="questionId"/>
+                </div>
+
+                <input type="file" name="filetoupload" id="filetoupload" accept="image/png, image/jpeg" style="width: 50%;"><br><br>
+
+                <div class="form-field">
+                    <input type="submit" id="submitFile" class="kButton">
+                </div>
+			</form>
+
+        </main>
+        <script src = "../socket.io/socket.io.js"></script>
+        <script src = "../js/quizCreator.js"></script>
+    </body>
+</html>

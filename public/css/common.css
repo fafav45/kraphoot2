@@ -1,0 +1,145 @@
+* { font-family: Montserrat, 'sans-serif'; font-weight: 300;}
+
+
+#nbPlayers{
+    color: white;
+    text-align: center;
+    font-size: 20px;
+    /*font-family: 'Raleway', sans-serif;*/
+}
+
+.kButton{
+    background-color: #3A3B3A;
+    border: none;
+    color: white;
+    padding: 15px 100px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 25px;
+    /*font-family: 'Raleway', sans-serif;*/
+}
+
+/*
+.link{
+    color: white;
+    text-decoration: none;   
+}
+
+.link:hover{
+    text-decoration:underline;
+}
+*/
+
+.fieldLabel{
+    width: 50%;
+    padding: 12px 0px;
+    margin: 8px 0;
+    display: block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    margin-right: auto;
+    margin-left: auto;
+    font-size: 20px;
+    text-align: center;
+}
+
+.btn {
+    width: 150px;
+    height: 40px;
+    border-radius: 4px;
+    border: none;
+    font-size: 16px;
+    color: #fff;
+    background-color: rgb(70, 134, 41);
+    cursor: pointer;
+  }
+
+  .btn-result {
+    display: block;
+    float: left;
+  }
+
+  .btn-next {
+    float: right;
+  }
+  
+
+  #nextQButton{
+    display: none;
+}
+
+.btn:hover { 
+    /*background-color: #54b6ea;*/
+    border: 1px solid lightgray;
+}
+
+    /* champs formulaire */
+
+/*
+.form-field {
+    font-size: 20px;
+    color: white;
+}
+*/
+
+  .pField{
+    width: 50%;
+    padding: 12px 0px;
+    margin: 8px 0;
+    display: block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    margin-right: auto;
+    margin-left: auto;
+    font-size: 20px;
+    text-align: center;
+  }
+
+input.kField {
+    font-size: inherit;
+    padding-left: 5px;
+    outline: none;
+}
+
+.row{
+    display: flex;
+    width: 80%;
+    margin: auto;
+}
+
+.column{
+    align-items: center;
+    display: flex;
+}
+
+.column100{
+    flex: 100%;
+}
+
+.column50{
+    flex: 50%;
+}
+
+.screenIcons {
+    min-height: 50px; 
+    display: flex; 
+    align-items: center;
+} 
+.fullScreenIcon {
+    height: 40px;
+    /*width: 2em;*/
+    filter: invert(100%);
+    -webkit-filter: invert(100%);
+} 
+
+
+

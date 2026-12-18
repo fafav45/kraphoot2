@@ -1,0 +1,14 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+[{server/kptdb.js,.gitignore,admin/*.html}]
+end_of_line = crlf
+
+[package*.json]
+indent_size = 2

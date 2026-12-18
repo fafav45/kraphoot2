@@ -1,0 +1,17 @@
+https://obamalou.fr/phplite
+/home/obamalou/kraphoot/db/kraphoot.db
+password: Obamalou45!
+publi_html/phplite/phpliteadmin.config.php
+
+admin: kahoot
+jerome: aml681
+
+pour changer de user:
+
+https://user:password@kraphoot.obamalou.fr/
+
+non documenté : 
+/ kptadmin
+
+
+

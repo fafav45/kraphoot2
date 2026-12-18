@@ -1,0 +1,13 @@
+# Project Coding Rules (Non-Obvious Only)
+- New DB access goes in `kptdb.js` (CRLF file) as `exports.dbXxx = function(args, callback)`, built on the internal helpers `query()` (SELECT), `runWrite()` (one INSERT/UPDATE) and `insertRows()` (several INSERTs), which already do the try/catch, `consoleError(err)`, `info.err` and call `callback`. Never log row data containing hashes.
+- Protect routes with `require('./privateAuth')` / `adminAuth` (wrappers of `auth.requireAuth`). Get the user with `getAUthor(req)` (= `req.kptUser`), never `req.auth.user`.
+- State-changing admin endpoints: POST only, `adminAuth`, `requireFetchHeader` (client must send `X-Requested-With: fetch`), JSON body via `express.json`. Never add state-changing GET routes.
+- Socket handlers: register with `on(event, handler)` (not `socket.on`), reply with `ack(callback, value)`, validate payload types, and for quiz data go through `getManagedQuiz(user, id)` (author or admin). Identity is `socket.kptUser`, never a client-sent username.
+- Hash passwords server-side with `hashPassword()`/`isValidPassword()`/`isValidUserName()` (`hashPassword` is in `server/users.js`, the validators in `server/validation.js`); never hash or send hashes from the client.
+- File-upload/form endpoints respond with `displayMessagePage(title, msg)` HTML; `/api/*` respond with JSON. Always `return` after sending an error response (some older handlers forget and double-send).
+- Uploads (formidable) go to `uploadFolder` = `tmp/uploads`, never under `public/`. Delete the temporary file on every path (success, refusal, error); build target file names from validated integers only. In client JS use `textContent` for any user-supplied text.
+- CSV separator is `;`. Images are normalized to `public/pictures/<quizId>_<questionId>.png` via sharp.
+- Socket event names must match on both sides (`server/sockets/*.js` and `public/js/hostGame.js`, `playerGame.js`, `host.js`, `lobby.js`, `quizCreator.js`, `edit.js`). There is no `login` event anymore.
+- Preserve each file's line endings (CRLF: only `kptdb.js`, `admin/*.html`, `.gitignore`; everything else is LF). Re-read after edits to CRLF files, as edits can silently be lost/mangled.
+- Secrets only via env/`.env` (`KRAPHOOT_SESSION_SECRET`, `KRAPHOOT_LOG_PATH`, `KRAPHOOT_PASSWORD` for `scripts/create-admin.js`); never hard-code or log credentials.
+- Before finishing, run `npm run lint` and `npm test` (68 tests, temporary database via `KRAPHOOT_DB_PATH`, see `test/helpers.js`); add a test in `test/` for new logic. Native modules (`bcrypt`, `better-sqlite3`, `sharp`) may not load if `node_modules` comes from another OS/Node: run `npm install`. Don't touch `db/kraphoot.db*`.

@@ -1,0 +1,123 @@
+html, body {  margin: 0; ; padding: 0; height: 100%}
+
+button{
+    width: 50%; height: 50%; float: left;
+}
+
+.homeLink{
+    height: 30px;
+    margin-top :10px;  
+}
+
+#buttons{
+    text-align: center;
+}
+
+.text{
+    padding: 0px 10px;
+}
+
+#message{
+    text-align: center;
+    font-size: 35px;
+    position: relative;
+}
+.gameAnswersRow{
+    display: inline-flex;
+    width: 100%;
+    height: 49%;
+    padding-bottom: 5px;
+}
+#gameAnswers { 
+    width: 100%;
+	height: calc((100% - 80px));
+    position: absolute;
+    bottom: 50px;
+    margin-right: 5px;
+    margin-left: 5px;
+}
+.gameAnswersAnswerLeft {
+	width: calc((100% - 18px) / 2);
+    cursor: pointer;
+    display: flex;
+    margin-right: 3px;
+}
+.gameAnswersAnswerRight {
+	width: calc((100% - 18px) / 2);
+    cursor: pointer;
+    display: flex;
+    margin-left: 3px;
+}
+
+#headerGame{
+    width: 100%;
+    margin-top: 50px;
+}
+
+.gameAnswersIcon {
+    height: 30%;
+    display: block;
+    margin: auto;
+    filter: invert(100%);
+}
+
+#footer{
+	position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: black;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+    z-index: 1;
+    height: 50px;
+}
+
+.bottomColumn {
+    float: left;
+    width: 33.33%;
+  }
+  
+  /* Clear floats after the columns */
+.bottomRow:after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+ .rightColumn{
+    text-align: right;
+    margin-right: 1em;
+}
+
+.leftColumn{
+    text-align: left;
+    margin-left: 1em;
+}
+
+.msgBox{
+    width: 80%;
+    padding: 5px;
+    margin: auto;
+    color: white;
+    border-radius: 5px;
+    font-size: 35px;
+}
+
+  .msgHeader{
+    font-weight: 800;
+}
+  .msgNote{
+    font-weight: 300;
+}
+
+@media only screen and (max-width: 500px) {
+    .leftColumn, .centerColumn, .rightColumn {
+    font-size: 0.9em;
+    }
+    .msgHeader, .msgNote{
+        font-size: 2.0rem;
+    }
+}
+

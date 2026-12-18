@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Quiz Editor | Kraphoot</title>
+        <link rel = "stylesheet" href = "../../css/nobackground.css">
+        <link rel = "stylesheet" href = "../../css/quizCreator.css">
+        <link rel="stylesheet" href = "../../css/common.css"> 
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Kraphoot Quiz Editor Studio</h1>
+            
+            <div class="form-field">
+                <label id = "quizTitle" for="name">Titre du quizz</label>
+                <input id = "name" type = "text" name="name" class="kField" style="width: 400px;" autofocus/>
+            </div>
+
+            <div class="form-field">
+                <label id = "quizDesc" for="desc">Description</label>
+                <input id = "desc" type = "text" name="desc" class="kField" style="width: 400px;"/>
+            </div>
+            <br><br>
+            <div id = "allQuestions"> 
+            </div>
+            <br>
+            <button onclick = "addQuestion()">Ajouter une autre question</button>
+            
+            <br>
+            <br>
+            
+            <div class="form-field">
+                <button onclick = "updateDatabase()">Mettre à jour le Quiz</button>
+            </div>
+            
+            <br>
+            
+            <button onclick = 'cancelQuiz()'>Annuler la modification et retourner à la sélection</button>
+            <br><br>
+        </main>
+        <script src = "../../socket.io/socket.io.js"></script>
+        <script src = "../../js/libs/kraphoot.js"></script>
+        <script src = "../../js/edit.js"></script> 
+    </body>
+</html>

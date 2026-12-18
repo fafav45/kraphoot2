@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>upload games | Kraphoot</title>
+        <link rel = "stylesheet" href = "../../../css/nobackground.css">
+		<link rel = "stylesheet" href = "../../../css/common.css">
+		<link rel = "stylesheet" href = "../../../css/host.css">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Kraphoot games import</h1>
+
+            <h4 id="subtitle" class="subtitle">Selectionnez un fichier csv ou <a class="link subtitle" href="javascript:history.back()">revenez en arrière </a></h4>
+			
+			<form action="/games" method="post" enctype="multipart/form-data">
+
+                <input type="file" name="filetoupload" id="filetoupload" accept="text/csv" style="width: 50%;"><br><br>
+
+                <div class="form-field">
+                    <input type="submit" id="submitFile" class="kButton">
+                </div>
+			</form>
+
+        </main>
+        <script src = "../../../socket.io/socket.io.js"></script>
+        <script src = "../../../js/quizCreator.js"></script>
+    </body>
+</html>

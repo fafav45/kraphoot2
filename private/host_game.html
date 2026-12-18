@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Host Game | Kraphoot</title>
+        <link rel = "stylesheet" href = "../../css/nobackground.css">
+        <link rel = "stylesheet" href = "../../css/host.css">
+        <link rel = "stylesheet" href = "../../css/answers.css">
+        <link rel = "stylesheet" href = "../../css/common.css">
+        <link rel = "stylesheet" href = "../../css/modal.css">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+
+            <div id="headButtons"> 
+                <button id="nextQButton" class="btn btn-next" onclick="nextQuestion()" style="display: none;">Suivant</button>
+
+                <!-- Open The Modal #myBtn.results -->
+                <button id="myBtnResults" onclick="displayScores()" class="btn btn-result" style="display: none;">Résultats</button>
+
+                <!-- ajouter ici un bouton annuler qui revient à la page d'accueil et vide les tableaux-->
+                <button id="myBtnCancel" onclick="cancelGame()" class="btn">Annuler</button>
+            </div>
+
+            <div id="gameOver" class="title" style="display: none;"><h2>GAME OVER</h2></div>
+
+            <div id="gameScores" style="display: none;">
+                <h2 id = "winnerTitle">Top Players</h4>
+            </div>
+
+            <div id="gameSquares" style="display: none;">
+                <div class = "square kh-red" id = "square1"><span class="kh-red">x</span></div>
+                <div class = "square kh-blue" id = "square2"><span class="kh-blue">x</span></div>
+                <div class = "square kh-orange" id = "square3"><span class="kh-orange">x</span></div>
+                <div class = "square kh-green" id = "square4"><span class="kh-green">x</span></div>
+            </div>
+
+            <!-- new -->
+
+            <div id="gameInfos">
+                <div class="hostInfosRow">
+                    <div id="hostInfosTimer" class="answers-host-common" style="width: 25%; display: flex; margin-right: 3px; display: flex; align-items: center; height: 100%">
+                        <div class="timeLeft"><span id="num" class="num">0</span></div>
+                    </div>
+
+                    <div id="hostInfosPicture" class="answers-host-common" style="width: 50%; margin-right: 3px; align-items: center; height: 100%">
+                        <div id = "questionPicture" class="clearfix" style="display: none;"></div>
+                    </div>
+                    
+                    <div id="hostInfosPlayers" class="answers-host-common" style="width: 25%; display: flex; margin-right: 3px; display: flex; align-items: center; height: 100%">
+                        <h4 id = "playersAnswered" class="infosPlayers">Réponses</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gameQuestions">
+                <hr>
+
+                <h2 id = "question" class="title">Question</h2>
+
+                <div id="hostAnswers">
+                    <div class="hostAnswersRow">
+                        <!-- block presque OK -->
+                        <div id="answer1" class="answers-host-common kh-red" style="width: 50%; display: flex; margin-right: 3px; display: flex; align-items: center; height: 100%">
+                            <div class="iconAnswer hostIconAnswer">
+                                <img src="../../images/triangle.svg" class="hostAnswerImg">
+                            </div>
+                            <div class="txtAnswer">
+                                <h3 id="txtAnswer1">Answer</h3>
+                            </div>
+                            <div id="cocheAnswer1" class="cocheAnswer" style="display: none;">
+                                <span class="coche">✔</span>
+                            </div>
+                        </div>
+
+                        <div id="answer2" class="answers-host-common kh-blue" style="width: 50%; display: flex; margin-left: 3px; display: flex; align-items: center; height: 100%">
+                            <div class="iconAnswer hostIconAnswer">
+                                <img src="../../images/diamond.svg" class="hostAnswerImg">
+                            </div>
+                            <div class="txtAnswer">
+                                <h3 id="txtAnswer2">Answer</h3>
+                            </div>
+                            <div id="cocheAnswer2" class="cocheAnswer" style="display: none;">
+                                <span class="coche">✔</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div></div>
+                    <div class="hostAnswersRow">
+                        <div id="answer3" class="answers-host-common kh-orange" style="width: 50%; display: flex; margin-right: 3px; display: flex; align-items: center; height: 100%">
+                            <div class="iconAnswer hostIconAnswer">
+                                <img src="../../images/circle.svg" class="hostAnswerImg">
+                            </div>
+                            <div class="txtAnswer">
+                                <h3 id="txtAnswer3">Answer</h3>
+                            </div>
+                            <div id="cocheAnswer3" class="cocheAnswer" style="display: none;">
+                                <span class="coche">✔</span>
+                            </div>
+                        </div>
+
+                        <div id="answer4" class="answers-host-common kh-green" style="width: 50%; display: flex; margin-left: 3px; display: flex; align-items: center; height: 100%">
+                            <div class="iconAnswer hostIconAnswer">
+                                <img src="../../images/square.svg" class="hostAnswerImg">
+                            </div>
+                            <div class="txtAnswer">
+                                <h3 id="txtAnswer4">Answer</h3>
+                            </div>
+                            <div id="cocheAnswer4" class="cocheAnswer" style="display: none;">
+                                <span class="coche">✔</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <br>
+
+        </main>
+
+        <div id="footer">
+            <div class="bottomRow">
+                <div class="bottomColumn">
+                    <div class="leftColumn">
+                        <div id="screenIcons" class="screenIcons">
+                            <img id="fullScreenIcon" class="fullScreenIcon" src="/images/fullscreen-alt.svg" onclick="toggleFullScreen();">
+                        </div>
+                    </div>
+                </div>
+                <div class="bottomColumn">
+                    <p id="gamePinTxt">?????</p>
+                </div>
+                <div class="bottomColumn">
+                    <p class="rightColumn" id="questionNum">x/y</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="myModal" class="Modal is-hidden is-visuallyHidden">
+            <!-- Modal content -->
+            <div class="Modal-content">
+                <span id="iconCloseResults" class="Close">&times;</span>
+                <h2>Top Players</h2>
+                <div id="modalGameScores"></div>
+                <div id="modalGameBottom"  style="clear:both">
+                    <button id="btnCloseResults" class="btn">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+
+        <script src = "../../socket.io/socket.io.js"></script>
+        <script src = "../../js/libs/kraphoot.js"></script>
+        <script src = "../../js/hostGame.js"></script>
+        <script src = "../../js/modal.js"></script>
+    </body>
+</html>

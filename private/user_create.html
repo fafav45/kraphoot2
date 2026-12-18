@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>user creation | Kraphoot</title>
+        <link rel = "stylesheet" href = "../../../css/nobackground.css">
+		<link rel = "stylesheet" href = "../../../css/common.css">
+		<link rel = "stylesheet" href = "../../../css/host.css">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Kraphoot user creation</h1>
+			
+			<form action="/userCreateAction" method="post" enctype="multipart/form-data">
+
+                <div class="form-field">
+                    <label for="username">Username</label>
+                    <input id = "username" class="kField" type = "text" name="username"/>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Password</label>
+                    <input id = "password" class="kField" type = "password" name="password"/>
+                </div>
+
+                <div class="form-field">
+                    <input type="submit" id="submitFile" class="kButton">
+                </div>
+			</form>
+
+        </main>
+        <script src = "../../../socket.io/socket.io.js"></script>
+        <script src = "../../../js/quizCreator.js"></script>
+    </body>
+</html>

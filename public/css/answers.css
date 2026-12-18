@@ -1,0 +1,109 @@
+.kh-red{
+    background-color: rgb(226, 27, 60);
+}
+.kh-orange{
+    background-color: rgb(216, 158, 0);
+}
+.kh-blue{
+    background-color: rgb(19, 104, 206);
+}
+.kh-green{
+    background-color: rgb(38, 137, 12);
+}
+.kh-white{
+    color: white;
+}
+.coche{
+    text-shadow: 1px 1px 2px lightgray;
+}
+.icon-circle {
+  background: url(/images/circle.svg) no-repeat;
+}
+.icon-triangle {
+  background: url(/images/triangle.svg) no-repeat;
+}
+.icon-square {
+  background: url(/images/square.svg) no-repeat;
+}
+.icon-diamond {
+  background: url(../../public/images/diamond.svg) no-repeat;
+}
+
+.txtAnswer {
+  display: inline-block;
+  line-height: 30px;
+  padding: 0px 0px;
+  width: 80%;
+}
+.cocheAnswer {
+    /*position: absolute;*/
+    display: inline-block;
+    /*right: 15px;*/
+    font-size: 24px;
+}
+.iconAnswer{
+  width: 10%;
+  filter: invert(100%);
+  -webkit-filter: invert(100%);
+  /*padding-right: 5px;*/
+  display: inline-block;
+}
+
+.answers-host-common{
+	/*margin-top: 5px;*/
+    /*margin-bottom: 5px;*/
+    padding: 0px 10px;
+    /*height: 50%;*/
+    /*font-family: 'Raleway', sans-serif;*/
+    font-size: 20px;
+    color: white;
+}
+.square{
+    line-height: 0px;
+    vertical-align: bottom;
+    border: none;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: none;
+    font-size: 16px;
+    margin: 4px 2px;
+    width: 70px;
+    height: 0px;
+    font-size: 20px;
+    color: white;
+}
+.squares-host{
+    line-height: 0px;
+    vertical-align: bottom;
+    border: none;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: none;
+    font-size: 16px;
+    margin: 4px 2px;
+    width: 70px;
+    height: 0px;
+    font-size: 20px;
+}
+
+#hostAnswers{
+    margin-right: 6px;
+    margin-left: 6px;
+}
+.hostAnswersRow{
+    display: inline-flex;
+    width: 100%;
+    height: 100px;
+    margin-bottom: 6px;
+}
+.hostAnswerImg{
+    height: 100%;
+    display: block;
+}
+.hostIconAnswer {
+    height: 20%;
+    display: inline-block;
+    padding-right: 10px;
+}

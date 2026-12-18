@@ -1,0 +1,137 @@
+.is-blurred {
+  filter: blur(2px);
+  -webkit-filter: blur(2px);
+}
+
+.Heading {
+  font-size: 34px;
+  font-weight: bold;
+}
+
+
+.btn-go-password {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+}
+
+.btn-close-password {
+  bottom: 10px;
+  right: 10px;
+  position: absolute;
+}
+
+#modalPasswordLabel {
+    margin-right: auto;
+    margin-left: auto;
+    width: 50%;
+    text-align: center;
+    display: block;
+}
+
+#modalPasswordTxt {
+  width: 50%;
+  padding: 12px 0px;
+  margin: 8px 0;
+  display: block;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  margin-right: auto;
+  margin-left: auto;
+  font-size: 20px;
+  text-align: center;
+}
+
+/* Overlay */
+
+.Modal {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  padding-top: 100px;
+  background-color: black;
+  background-color: rgba(0, 0, 0, 0.4);
+  -webkit-transition: 0.5s;
+  overflow: auto;
+  transition: all 0.3s linear;
+}
+
+.Modal-content {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border-radius: 4px;
+  max-width: 600px;
+  /*height: 250px;*/
+  /* min-height: 250px; */
+  /* max-height: 400px; */
+  position: relative;
+}
+
+.ModalOpen { overflow: hidden; }
+
+.is-hidden { display: none; }
+
+.is-visuallyHidden { opacity: 0; }
+
+/* The Close Button */
+
+.Close {
+  color: #aaaaaa;
+  float: right;
+  font-size: 16px;
+}
+
+.Close:hover, .Close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modalScoreNum {
+  float: left;
+  width: 10%;
+}
+
+.modalScoreName {
+  float: left;
+  width: 30%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.progressbar {
+  height: 2em;
+  text-align: center;
+  line-height: 2;
+  background-repeat: no-repeat;
+  background-size: 0;
+  /*background-color: grey;*/
+  float: left;
+  width: 59%;
+}
+
+.modalScoreScore {
+  float: left;
+  width: 10%;
+}
+
+#modalGameBottom{
+  /* position: absolute; */
+  bottom: 5px;
+  right: 5px;
+}
+
+.progress-yellow {
+  /*border: 1px solid #AA5;*/
+  background-image: linear-gradient(to right, rgb(216, 158, 0), rgb(216, 158, 0) 100%);
+}
+
+.progress-green {
+  background-image: linear-gradient(to right, rgb(38, 137, 12), rgb(38, 137, 12) 100%);
+}

@@ -1,0 +1,17 @@
+<link rel="icon" type="image/ico+xml" href="//assets-cdn.kahoot.it/controller/v2/favicon.ico">
+favicon dans public/images
+
+score affiché sur GAME OVER pas le même que sur l'ecran host :
+revenir à l'accueil
+display portable
+popup password admin
+popup resultats
+exporter site + sql base
+
+ALTER TABLE `kahootquestions` ADD `active` TINYINT(1) NOT NULL DEFAULT '1' AFTER `image`;
+ALTER TABLE `kahootgames` ADD `active` TINYINT(1) NOT NULL DEFAULT '1' AFTER `description`;
+ALTER TABLE `kahootquestions` ADD `ordre` INT(4) NOT NULL DEFAULT '1' AFTER `active`;
+
+ajout de ordre dans l'edition des questions
+
+regarder hauteur picture sur data issu server

@@ -1,0 +1,10 @@
+# Fins de ligne : LF par défaut, CRLF pour les rares fichiers qui l'utilisent déjà
+* text=auto eol=lf
+server/kptdb.js text eol=crlf
+admin/*.html text eol=crlf
+.gitignore text eol=crlf
+*.png binary
+*.ico binary
+*.db binary
+*.db-shm binary
+*.db-wal binary

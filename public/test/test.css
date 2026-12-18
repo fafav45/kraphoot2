@@ -1,0 +1,45 @@
+.ktextbold {
+    font-weight: 700;
+}
+
+.ktextthin {
+    font-weight: 300;
+}
+
+.kfont {
+    font-family: "Montserrat", sans-serif;
+}
+
+#footer{
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: black;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.bottomColumn {
+    float: left;
+    width: 33.33%;
+  }
+  
+  /* Clear floats after the columns */
+.bottomRow:after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+ .rightColumn{
+    text-align: right;
+    margin-right: 1em;
+}
+
+.leftColumn{
+    text-align: left;
+    margin-left: 1em;
+}

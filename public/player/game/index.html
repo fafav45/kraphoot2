@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Player Game | Kraphoot</title>
+        <!-- player game index html-->
+        <link rel = "stylesheet" href = "../../css/player.css">
+        <link rel = "stylesheet" href = "../../css/answers.css">
+        <link rel = "stylesheet" href = "../../css/common.css">
+		<link rel = "stylesheet" href = "../../css/nobackground.css">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+
+            <!-- lien accueuil, position: absolute, top: 0;-->
+            <div id="homeLink" class="homeLink" style="display: none;"></div>
+
+            <div id="headerGame"> <!-- incorrect, correct ou time Up, position: absolute; top:30px; -->
+                <div id="message" class="msgBox"><!-- position: relative-->
+                    <h2 class="msgHeader" id="msgHeader">.</h2>
+                    <h3 class="msgNote" id="msgNote">.</h3>
+                </div> 
+            </div>
+
+            <div id="gameAnswers">
+                <div class="gameAnswersRow">
+                    <div id="answer1" onclick="answerSubmitted(1)" class="kh-red gameAnswersAnswerLeft">
+                        <img src="../../images/triangle.svg" class="gameAnswersIcon">
+                    </div>
+                    <div id="answer2" onclick="answerSubmitted(2)" class="kh-blue gameAnswersAnswerRight">
+                        <img src="../../images//diamond.svg"  class="gameAnswersIcon">
+                    </div>
+                </div>
+                <div class="gameAnswersRow">
+                    <div id="answer3" onclick="answerSubmitted(3)" class="kh-orange gameAnswersAnswerLeft">
+                        <img src="../../images//circle.svg"   class="gameAnswersIcon">
+                    </div>
+                    <div id="answer4" onclick="answerSubmitted(4)" class="kh-green gameAnswersAnswerRight">
+                        <img src="../../images//square.svg"   class="gameAnswersIcon">
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="footer">
+            <div class="bottomRow">
+                <div class="bottomColumn">
+                    <p class="leftColumn" id="nameText">?</p>
+                </div>
+                <div class="bottomColumn">
+                    <p class="centerColumn" id="pinText">Pin: </p>
+                </div>
+                <div class="bottomColumn">
+                    <p class="rightColumn" id="questionNum">Question x/y</p>
+                </div>
+            </div>
+        </div>
+        <script src = "../../socket.io/socket.io.js"></script>
+        <script src = "../../js/libs/kraphoot.js"></script>
+        <script src = "../../js/playerGame.js"></script>
+    </body>
+</html>
