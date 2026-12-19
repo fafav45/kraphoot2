@@ -21,9 +21,7 @@
 }
 
 body {
-    -webkit-animation: bgcolor 20s infinite;
     animation: bgcolor 10s infinite;
-    -webkit-animation-direction: alternate;
     animation-direction: alternate;
 }
 #title{
@@ -44,8 +42,6 @@ body {
 #game-list{
     width: 80%;
     margin: auto;
-    /*border: solid 1px lightgrey;*/
-    
 }
 #back{
     color: white;
@@ -63,13 +59,9 @@ body {
 }
 
 .gameButton{
-    /*font-size: 40px;*/
     font-size: 2em;
     background-color: white;
-    /*border: solid 1px lightgrey;*/
-    /*margin-bottom: 5px;*/
     border: none;
-    /*font-family: 'Raleway', sans-serif;*/
 }
 .gameButton:hover{
     cursor: pointer;

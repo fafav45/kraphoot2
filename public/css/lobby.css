@@ -1,7 +1,6 @@
 #title1, #title2{
     text-align: center;
     color: white;
-    /*font-family: 'Raleway', sans-serif;*/
 }
 #title2{
     font-size: 15px;
@@ -30,14 +29,11 @@
 }
 
 body {
-    -webkit-animation: bgcolor 20s infinite;
     animation: bgcolor 10s infinite;
-    -webkit-animation-direction: alternate;
     animation-direction: alternate;
 }
 .loader {
     display: block;
-    height: 50%;
     margin-left: auto;
     margin-right: auto;
     border: 8px solid #f3f3f3;
@@ -45,14 +41,7 @@ body {
     border-top: 8px solid #3A3B3A;
     width: 40px;
     height: 40px;
-    -webkit-animation: spin 1.5s linear infinite; /* Safari */
     animation: spin 1.5s linear infinite;
-}
-
-/* Safari */
-@-webkit-keyframes spin {
-    0% { -webkit-transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); }
 }
 
 @keyframes spin {
@@ -63,7 +52,6 @@ body {
 .errClass {
     font-size: 25px;
     text-align: center;
-    /*font-family: 'Raleway', sans-serif;*/
     color: white;
 }
 

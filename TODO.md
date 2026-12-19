@@ -12,7 +12,7 @@ Suite de la revue de code. Les points 1 à 5 (P0) sont faits ; il reste ce qui s
 
 ## À faire côté déploiement (avant la mise en prod)
 
-- [ ] Mise à jour de `better-sqlite3` (7.6.2 → 11.10.0, dernière version compatible Node 18) : `package.json` et `package-lock.json` sont modifiés, mais rien n'a été installé ni testé. Sur chaque machine : `npm install` (sans copier `node_modules`), puis refaire les tests ci-dessous. Sauvegarder `db/kraphoot.db*` avant.
+- [x] Mise à jour de `better-sqlite3` (7.6.2 → 11.10.0, dernière version compatible Node 18) : `npm install` fait sur le poste de dev (Windows, Node 24) ; `bcrypt` 5.1.1, `better-sqlite3` 11.10.0 et `sharp` 0.33.5 se chargent, `npm run lint` et `npm test` (68 tests) passent avec les vrais modules natifs. Base sauvegardée dans `../kraphoot-backup`. Reste à refaire `npm install` (sans copier `node_modules`) sur le serveur Linux, puis les tests manuels ci-dessous.
 - [ ] Sur le serveur Linux : vérifier la glibc (`ldd --version`) et que le binaire précompilé de `better-sqlite3` se charge
 - [ ] Moyen terme : Node 18 n'est plus maintenu, passer le serveur à Node 20 ou 22, puis monter `better-sqlite3` et `sharp`
 - [ ] Définir `KRAPHOOT_SESSION_SECRET` (et au besoin `KRAPHOOT_LOG_PATH`) en variable d'environnement ou dans `.env`

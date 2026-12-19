@@ -3,8 +3,7 @@
     height: 100%;
     text-align: center;
     color: black;
-    /*background: url("http://phandroid.s3.amazonaws.com/wp-content/uploads/2014/10/mountains.jpg") no-repeat center center/cover;*/
-  }
+}
 
 .subtitle{
     text-align: center;
@@ -22,8 +21,6 @@
 
 h1.title, h2.title, h3.title{
     color:black;
-    /*font-size: 35px;
-    text-align: center;*/
     font-weight: 700;
 }
 

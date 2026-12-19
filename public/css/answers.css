@@ -26,7 +26,7 @@
   background: url(/images/square.svg) no-repeat;
 }
 .icon-diamond {
-  background: url(../../public/images/diamond.svg) no-repeat;
+  background: url(/images/diamond.svg) no-repeat;
 }
 
 .txtAnswer {
@@ -36,25 +36,17 @@
   width: 80%;
 }
 .cocheAnswer {
-    /*position: absolute;*/
     display: inline-block;
-    /*right: 15px;*/
     font-size: 24px;
 }
 .iconAnswer{
   width: 10%;
   filter: invert(100%);
-  -webkit-filter: invert(100%);
-  /*padding-right: 5px;*/
   display: inline-block;
 }
 
 .answers-host-common{
-	/*margin-top: 5px;*/
-    /*margin-bottom: 5px;*/
     padding: 0px 10px;
-    /*height: 50%;*/
-    /*font-family: 'Raleway', sans-serif;*/
     font-size: 20px;
     color: white;
 }
@@ -66,26 +58,11 @@
     text-align: center;
     text-decoration: none;
     display: none;
-    font-size: 16px;
     margin: 4px 2px;
     width: 70px;
     height: 0px;
     font-size: 20px;
     color: white;
-}
-.squares-host{
-    line-height: 0px;
-    vertical-align: bottom;
-    border: none;
-    padding: 15px 32px;
-    text-align: center;
-    text-decoration: none;
-    display: none;
-    font-size: 16px;
-    margin: 4px 2px;
-    width: 70px;
-    height: 0px;
-    font-size: 20px;
 }
 
 #hostAnswers{
