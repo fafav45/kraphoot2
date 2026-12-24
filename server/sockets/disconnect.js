@@ -15,12 +15,7 @@ module.exports = function registerDisconnectHandler({io, socket, on}) {
                 games.removeGame(socket.id);//Remove the game from games class
                 console.log('gameLive=false, Game ended with pin:', game.pin);
 
-                let playersToRemove = players.getPlayers(game.hostId); //Getting all players in the game
-
-                //For each player in the game
-                for(let i = 0; i < playersToRemove.length; i++){
-                    players.removePlayer(playersToRemove[i].playerId); //Removing each player from player class
-                }
+                players.removeGamePlayers(game.hostId); //Removing all the players of the game from player class
 
                 io.to(game.pin).emit('hostDisconnect'); //Send player back to 'join' screen
                 socket.leave(game.pin); //Socket is leaving room

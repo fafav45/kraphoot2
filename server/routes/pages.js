@@ -1,10 +1,26 @@
 const path = require('path');
 const fs = require('fs');
+const express = require('express');
 const auth = require('../auth');
 const privateMiddleware = auth.requirePrivateAuth;
 const {privatePath, publicPath} = require('../paths');
 const {games, players} = require('../state');
-const {getAUthor} = require('../httpHelpers');
+const {getAUthor, sendJson} = require('../httpHelpers');
+
+const LOGIN_ERROR = 'Identifiants invalides, ou compte désactivé';
+const DEFAULT_PAGE = '/kptadmin';
+const formBody = express.urlencoded({extended: false, limit: '10kb'});
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
+// the page to go back to after the login: internal paths only (no open redirect to another site)
+function safeNext(value) {
+    if (typeof value !== 'string' || value.length > 500) return DEFAULT_PAGE;
+    if (!/^\/(?![/\\])[\x21-\x7e]*$/.test(value)) return DEFAULT_PAGE;
+    return value;
+}
 
 // HTML pages (private/ folder), session end, and read-only debug views of the live games
 module.exports = function registerPageRoutes(app) {
@@ -24,10 +40,10 @@ module.exports = function registerPageRoutes(app) {
         res.sendFile(path.join(privatePath, '/index.html'));
     });
 
+    // old page of the quiz list, replaced by /kptadmin (old links and bookmarks keep working)
     app.get('/create', privateMiddleware, (req,res,next) => {
         console.log('/create');
-        // author, adminPath/PrivatePath, template, response
-        redirectPage(getAUthor(req), privatePath, 'create', res );
+        res.redirect('/kptadmin');
     });
 
 
@@ -70,9 +86,42 @@ module.exports = function registerPageRoutes(app) {
 
     // the former public GET /inituser route is replaced by: node scripts/create-admin.js
 
+    function sendLoginPage(res, status, next, error) {
+        fs.readFile(path.join(privatePath, 'login.html'), 'utf8', (err, text) => {
+            if (err) return res.status(500).end('Login page not available');
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.status(status).end(text.replace('{{NEXT}}', () => escapeHtml(next)).replace('{{ERROR}}', () => escapeHtml(error)));
+        });
+    }
+
+    app.get('/login', (req, res) => {
+        console.log('/login');
+        sendLoginPage(res, 200, safeNext(req.query.next), '');
+    });
+
+    app.post('/login', formBody, (req, res) => {
+        const body = req.body || {};
+        const next = safeNext(body.next);
+        const username = typeof body.username === 'string' && typeof body.password === 'string' ?
+            auth.checkPassword(body.username, body.password) : null;
+        if (!username) {
+            console.log('/login refused');
+            return sendLoginPage(res, 401, next, LOGIN_ERROR);
+        }
+        console.log('/login:', username);
+        auth.setSessionCookie(req, res, username);
+        res.redirect(303, next);
+    });
+
+    // who is logged in (for the pages): never redirects, 401 if nobody
+    app.get('/whoami', privateMiddleware, (req, res) => {
+        sendJson(res, 200, {user: getAUthor(req)});
+    });
+
     function logout(req, res) {
         console.log('/logout');
         auth.clearSessionCookie(res);
+        if (auth.wantsHtml(req)) return res.redirect(303, '/login');
         res.set('WWW-Authenticate', 'Basic realm="Login required"');
         res.status(401).end('Logout');
     }

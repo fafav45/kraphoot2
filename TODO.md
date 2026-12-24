@@ -29,7 +29,7 @@ Suite de la revue de code. Les points 1 à 5 (P0) sont faits ; il reste ce qui s
 
 - [x] 6. `POST /uploadFileAction` sécurisé : nom client jamais utilisé, `quizId` / `questionId` limités à des entiers, quiz géré par l'utilisateur (auteur ou admin) et question appartenant au quiz, 5 Mo max, fichiers temporaires dans `tmp/uploads` (hors `public/`) et supprimés dans tous les cas. Les imports CSV (`/games`, `/questions`) suppriment aussi leur fichier temporaire.
 - [x] 7. XSS par `innerHTML` : les données venant d'un utilisateur (pseudos, questions, réponses, noms et descriptions de quiz, PIN) passent par `textContent`. Les `innerHTML` restants contiennent seulement du texte fixe ou des nombres calculés. Voir le test manuel ci-dessous.
-- [x] Routes `/api/update*` : `requireFetchHeader` ajouté côté serveur, et `X-Requested-With: fetch` envoyé par `public/js/editUsers.js`
+- [x] Routes `/api/update*` : `requireFetchHeader` ajouté côté serveur, et `X-Requested-With: fetch` envoyé par `public/js/adminPage.js`
 
 ## P2 – Robustesse du jeu
 

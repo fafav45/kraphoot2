@@ -1,11 +1,11 @@
 const QRCode = require('qrcode');
 const dbo = require('../kptdb');
 const auth = require('../auth');
-const {publicPath} = require('../paths');
+const {pictureUrl} = require('../pictures');
 const {games, players} = require('../state');
 const {cleanForLog} = require('../validation');
-const {getManagedQuiz} = require('../quizAccess');
-const {newGamePin, checkFileExistsSync} = require('../gameLogic');
+const {getManagedQuiz, isActiveQuiz} = require('../quizAccess');
+const {newGamePin, updateRanksOnce} = require('../gameLogic');
 
 // Host side of a game: create the game, start it, questions, timer, scores, cancel
 module.exports = function registerHostHandlers({io, socket, on, handshake}) {
@@ -17,7 +17,7 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 
         // only a logged-in user may host, and only his own quizzes (admin: any quiz)
         const quiz = getManagedQuiz(socket.kptUser, data && data.id);
-        if (!quiz) {
+        if (!quiz || !isActiveQuiz(quiz)) { // a deleted quiz can not be hosted, not even by admin
             console.log('host-join refused (user: ' + socket.kptUser + ')');
             return socket.emit('noGameFound');
         }
@@ -74,15 +74,11 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
         let game = games.getGame(oldHostId);//Gets game with old host id
         // only the logged-in author of the game (or admin) may take over the host role
         if(game && socket.kptUser && (socket.kptUser === game.username || socket.kptUser === auth.ADMIN_USER)){
-            game.hostId = socket.id;//Changes the game host id to new host id
             let gamePin= (typeof game.pin == 'undefined')?'xxxxx':game.pin;
             socket.join(gamePin);
             let playerData = players.getPlayers(oldHostId);//Gets player in game
-            for(let i = 0; i < Object.keys(players.players).length; i++){
-                if(players.players[i].hostId == oldHostId){
-                    players.players[i].hostId = socket.id;
-                }
-            }
+            games.changeHost(oldHostId, socket.id);//Changes the game host id to new host id
+            players.changeHost(oldHostId, socket.id);//The players follow their game
 
             let gameid = game.gameId;
 
@@ -100,22 +96,13 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 				let timeToAnswer = results[0].time;
                 let question_id = results[0].question_id;
                 // server clock of the question: the answer time is measured here (see playerAnswer)
-                game.questionStart = Date.now();
-                game.questionTime = timeToAnswer;
+                games.setQuestionClock(game.hostId, timeToAnswer);
 				
 				console.log("question: " + question_id + ' / ' + question);
 				//console.log("correctAnswer: " + correctAnswer);
 				//console.log("timeToAnswer: " + timeToAnswer);
 
-                let fPath = publicPath + '/pictures/' + gameid + '_' + question_id + '.png';
-                console.log('path: ' + fPath);
-
-                if (!checkFileExistsSync(fPath)) {
-                    fPath = '';
-                } else {
-                    fPath = '../../pictures/' + gameid + '_' + question_id + '.png';
-                    console.log('path: ' + fPath);
-                }
+                let fPath = pictureUrl(gameid, question_id); // '' when the question has no picture
 				
 				socket.emit('gameQuestions', { // vers hostgame
 					q1: question,
@@ -135,7 +122,7 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 			});
 		    
             io.to(game.pin).emit('gameStartedPlayer'); // lobby. all players with this pin. //When the host clicks start game, the player screen changes
-            game.questionLive = true;
+            games.setQuestionLive(game.hostId, true);
         }else{
             socket.emit('noGameFound');//No game was found, redirect user
         }
@@ -150,12 +137,7 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
             games.removeGame(socket.id);//Remove the game from games class
             console.log('Game ended with pin:', game.pin);
 
-            let playersToRemove = players.getPlayers(game.hostId); //Getting all players in the game
-
-            //For each player in the game
-            for(let i = 0; i < playersToRemove.length; i++){
-                players.removePlayer(playersToRemove[i].playerId); //Removing each player from player class
-            }
+            players.removeGamePlayers(game.hostId); //Removing all the players of the game from player class
 
             io.to(game.pin).emit('cancelHostPlayerGame'); // PlayerGame & HostGame
             socket.leave(game.pin); //Socket is leaving room
@@ -169,10 +151,8 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 
         let game = games.getGame(socket.id);
         if (!game) return; // only a host has a game
-        let playersInGame = players.getPlayers(socket.id);
-
-        // sort this table, descending order (b-a)
-        playersInGame.sort((a, b) => b.score - a.score);
+        // players sorted by rank (descending score); rank/previousRank are those of the last finished question
+        let playersInGame = players.getPlayers(socket.id).sort((a, b) => b.score - a.score);
 
         io.to(game.pin).emit('hostModalScores', playersInGame);
     });
@@ -181,7 +161,8 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
         console.log("on timeUp");
         let game = games.getGame(socket.id);
         if (!game) return; // only a host has a game
-        game.questionLive = false;
+        games.setQuestionLive(game.hostId, false);
+        updateRanksOnce(game);
         let playerData = players.getPlayers(game.hostId);
         
         let gameQuestion = game.question;
@@ -206,17 +187,9 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
         if (!games.getGame(socket.id)) return; // only a host has a game
         let playerData = players.getPlayers(socket.id);
         //Reset players current answer to 0
-        for(let i = 0; i < Object.keys(players.players).length; i++){
-            if(players.players[i].hostId == socket.id){
-                players.players[i].answer = 0;
-            }
-        }
+        players.resetAnswers(socket.id);
         
-        let game = games.getGame(socket.id);
-
-        game.playersAnswered = 0;
-        game.questionLive = true;
-        game.question += 1;
+        let game = games.nextQuestion(socket.id); // playersAnswered = 0, questionLive = true, question + 1
         let gameid = game.gameId;
         let gamePin = (typeof game.pin == 'undefined')?0:game.pin;
 
@@ -237,22 +210,13 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 				let correctAnswer = results[questionNum].correct;
 				let timeToAnswer = results[questionNum].time;
                 let question_id = results[questionNum].question_id;
-                game.questionStart = Date.now();
-                game.questionTime = timeToAnswer;
+                games.setQuestionClock(game.hostId, timeToAnswer);
 
 				console.log("question: " + question_id + ' / ' + question);
 				console.log("correctAnswer: " + correctAnswer);
 				console.log("timeToAnswer: " + timeToAnswer);
 
-                let fPath = publicPath + '/pictures/' + gameid + '_' + question_id + '.png';
-                console.log('path: ' + fPath);
-
-                if (!checkFileExistsSync(fPath)) {
-                    fPath = '';
-                } else {
-                    fPath = '../../pictures/' + gameid + '_' + question_id + '.png';
-                    console.log('path: ' + fPath);
-                } 
+                let fPath = pictureUrl(gameid, question_id); // '' when the question has no picture
 				
                 // pour host
                 console.log('socket emit gameQuestions');
@@ -312,9 +276,8 @@ module.exports = function registerHostHandlers({io, socket, on, handshake}) {
 
     on('startGame', () => {
         console.log("on startGame (gameLive = true)");
-        let game = games.getGame(socket.id);//Get the game based on socket.id
+        let game = games.startGame(socket.id);//Get the game based on socket.id and close the lobby
         if (!game) return; // only a host has a game
-        game.gameLive = true;
         socket.emit('gameStarted', game.hostId); //Tell host that game has started
     });
 

@@ -1,0 +1,229 @@
+/* quiz editor page (private/quiz-editor.html, public/js/edit.js) */
+.editorPage {
+    width: 92%;
+    max-width: 900px;
+    margin: 0 auto 40px auto;
+}
+
+.editorTop {
+    text-align: left;
+    padding: 12px 0 0 0;
+    font-size: 16px;
+}
+
+.editorCard {
+    background-color: white;
+    color: black;
+    border: 1px solid lightgrey;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.fieldBlock {
+    margin-bottom: 12px;
+}
+.fieldBlock:last-child {
+    margin-bottom: 0;
+}
+.fieldBlock > label, .settingField > label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #3A3B3A;
+    margin-bottom: 4px;
+}
+
+.textInput, .numberInput {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 18px;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.textInput:focus, .numberInput:focus {
+    border-color: #3A3B3A;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(58, 59, 58, 0.15);
+}
+.numberInput:invalid {
+    border-color: #b3261e;
+}
+
+/* one card per question */
+.questionCard {
+    border-left-width: 10px;
+    border-left-style: solid;
+}
+.questionCard.inactive {
+    opacity: 0.6;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.cardHeader .qNumber {
+    font-size: 22px;
+    font-weight: 700;
+}
+.cardHeader .qBadge {
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    border-radius: 10px;
+    padding: 2px 10px;
+    margin-left: 10px;
+    vertical-align: middle;
+    background-color: #3A3B3A;
+}
+
+.checkLabel {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 15px;
+    user-select: none;
+}
+.checkLabel input {
+    width: 18px;
+    height: 18px;
+    margin: 0 6px 0 0;
+    cursor: pointer;
+}
+
+.questionText {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.answersGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.answerBox {
+    border: 1px solid #ddd;
+    border-left-width: 8px;
+    border-radius: 4px;
+    padding: 8px 10px;
+    background-color: #fafafa;
+}
+.answerBox.isCorrect {
+    background-color: #e3f1dc;
+    border-color: #66bf39;
+}
+.answerBox .textInput {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+.answerBox .checkLabel {
+    font-size: 14px;
+}
+
+.settingsRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px 14px;
+    align-items: end;
+}
+.settingField .numberInput {
+    font-size: 16px;
+    padding: 8px 10px;
+}
+.settingField .checkLabel {
+    min-height: 40px;
+}
+
+.editorMessage {
+    border-radius: 5px;
+    padding: 10px 20px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 400;
+    text-align: left;
+    background-color: #e3f1dc;
+    color: black;
+}
+.editorMessage.error {
+    background-color: #f9d6d3;
+}
+
+/* buttons stay visible at the bottom of the window while scrolling a long quiz */
+.actionBar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 0;
+    background-color: rgba(0, 0, 0, 0.35);
+    border-radius: 8px 8px 0 0;
+}
+.editorBtn {
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-size: 16px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+.editorBtn:hover {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+}
+.editorBtn.primary {
+    background-color: rgb(70, 134, 41);
+}
+.editorBtn.secondary {
+    background-color: #3A3B3A;
+}
+.editorBtn.danger {
+    background-color: #b3261e;
+}
+
+@media (max-width: 600px) {
+    .answersGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* picture of a question */
+.pictureBlock {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #ccc;
+}
+.picturePreview {
+    display: block;
+    max-width: 100%;
+    max-height: 200px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+.pictureActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.pictureStatus {
+    font-size: 14px;
+    color: #3A3B3A;
+}
+.pictureHint {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #57606a;
+}
+.editorBtn.small {
+    font-size: 14px;
+    padding: 6px 14px;
+}

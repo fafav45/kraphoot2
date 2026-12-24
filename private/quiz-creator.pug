@@ -1,95 +1,48 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Creator | Kraphoot</title> 
-        <link rel = "stylesheet" href = "../../css/nobackground.css">
-        <link rel = "stylesheet" href = "../../css/quizCreator.css">
-        <link rel = "stylesheet" href = "../../css/common.css">
+        <title>Créer un quiz | Kraphoot</title>
+        <link rel = "stylesheet" href = "/css/background.css">
+        <link rel = "stylesheet" href = "/css/common.css">
+        <link rel = "stylesheet" href = "/css/quizEditor.css">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
         <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body>
         <div id="author" style="display: none;">#{author}</div>
-        <main id="myContainer" class="MainContainer">
-            <h1 id = "title" class="title">Kraphoot Quiz Creator Studio</h1>
-            
-            <div class="form-field">
-                <label id = "quizTitle" for="name">Titre du quizz</label>
-                <input id = "name" type = "text" name="name" class="kField" style="width: 400px;" autofocus/>
+        <main id="myContainer" class="MainContainer editorPage">
+            <div class="editorTop">
+                <a id="backLink" class="link" href="#" onclick="cancelQuiz(); return false;">&larr; Retour à mes quiz</a>
             </div>
-            <br>
-            <div class="form-field">
-                <label id = "quizDesc" for="desc">Description</label>
-                <input id = "desc" type = "text" name="desc" class="kField" style="width: 400px;"/>
-            </div>
-            <br>
-            <br>
-            <div id = "allQuestions"> 
-                <div id="1" dada-operation="insert" data-id="-1" class="question-field" style="background-color: #4CAF50;">
-                    <div class="row">
-                        <div class="column column100">
-                            <label for="q1">Question 1: </label>
-                            <input id = "q1" type = "text" class="kField" style="flex: 2;"/>
-                        </div>
-                    </div><br>
-                    <div class="row">
-                        <div class="column column50">
-                        <label for="1a1">Réponse 1: </label>
-                        <input id = "1a1" type = "text" class="kField" style="flex: 2;"/>
-                        </div>
-                        <div class="column column50">
-                        <label for="1a2">Réponse 2: </label>
-                        <input id = "1a2" type = "text" class="kField" style="flex: 2;"/>
-                        </div>
-                    </div><br>
-                   
-                    <div class="row">
-                        <div class="column column50">
-                            <label for="1a3">Réponse 3: </label>
-                            <input id = "1a3"  type = "text" class="kField" style="flex: 2;"/>
-                        </div>
-                        <div class="column column50">
-                            <label for="1a4">Réponse 4: </label>
-                            <input id = "1a4"  type = "text" class="kField" style="flex: 2;"/>
-                        </div>
-                    </div><br>
 
-                    <div class="row">
-                        <div class="column column50">
-                            <label for="correct1">Correct (1-4) : </label>
-                            <input class = "correct" id = "correct1"  type = "number" min="1" max="4" class="kField"/>
-                        </div>
-                        <div class="column column50">
-                            <label for="t1">Délai : </label>
-                            <input id = "t1"  type = "number" min="5" max="60" value="20" class="kField"/>
-                        </div>
-                    </div><br>
-                    <div class="row">
-                        <div class="column column50">
-                            <label for="p1">Points : </label>
-                            <input id = "p1"  type = "number" value="100" class="kField"/>
-                        </div>
-                        <div class="column column50">
-                            <label for="b1">Bonus temps (0/1) : </label>
-                            <input id = "b1"  type = "number" min="0" max="1" value="1" class="kField"/>
-                        </div>
-                    </div>
+            <h1 id = "title" class="title">Créer un quiz</h1>
+
+            <section class="editorCard quizInfo">
+                <div class="fieldBlock">
+                    <label id = "quizTitle" for="name">Titre du quiz</label>
+                    <input id = "name" type = "text" name="name" class="textInput" maxlength="200" autofocus/>
                 </div>
+                <div class="fieldBlock">
+                    <label id = "quizDesc" for="desc">Description</label>
+                    <input id = "desc" type = "text" name="desc" class="textInput" maxlength="2000"/>
+                </div>
+            </section>
+
+            <div id="editorMessage" class="editorMessage" style="display: none;"></div>
+
+            <div id = "allQuestions">
             </div>
-            <br>
-            <button onclick = "addQuestion()">Ajouter une autre question</button>
-            
-            <br><br>
-            
-            <div class="form-field">
-                <button onclick = "updateDatabase()">Créer le Quiz</button>
+
+            <div class="actionBar">
+                <button id="addQuestionButton" type="button" class="editorBtn secondary" onclick="addQuestion()">+ Ajouter une question</button>
+                <button id="saveButton" type="button" class="editorBtn primary" onclick="updateDatabase()">Créer le quiz</button>
+                <button id="cancelButton" type="button" class="editorBtn danger" onclick="cancelQuiz()">Annuler</button>
             </div>
-            
-            <br>
-            
-            <button onclick = 'cancelQuiz()'>Annuler la création et retourner à la sélection</button>
         </main>
-        <script src = "../../socket.io/socket.io.js"></script>
-        <script src = "../../js/libs/kraphoot.js"></script>
-        <script src = "../../js/quizCreator.js"></script>
+        <script src = "/socket.io/socket.io.js"></script>
+        <script src = "/js/libs/kraphoot.js"></script>
+        <script src = "/js/libs/quizForm.js"></script>
+        <script src = "/js/quizCreator.js"></script>
     </body>
 </html>

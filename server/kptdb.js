@@ -147,9 +147,24 @@ exports.dbInsertUser = function(data, callback) { // data = objet nommé
     callback(runWrite('INSERT INTO `kahootusers` (`username`, `password`) VALUES (:username, :password) ;', data, 'user inserted: ', { changes: 0, lastInsertRowid: 0 }));
 }
 
+// the quizzes follow their author: kahootgames.username is renamed in the same transaction
+// (info.changes = accounts renamed, info.quizzes = quizzes moved)
 exports.updateDbUserName = function(data, callback) {
     console.log('updateDbUserName');
-    callback(runWrite('UPDATE `kahootusers` SET username=:newUserName WHERE username=:oldUserName ;', data, 'user updated: '));
+    let info = {};
+    try {
+        db.transaction((d) => {
+            info = db.prepare('UPDATE `kahootusers` SET username=:newUserName WHERE username=:oldUserName ;').run(d);
+            if (info.changes > 0) {
+                info.quizzes = db.prepare('UPDATE `kahootgames` SET username=:newUserName WHERE username=:oldUserName ;').run(d).changes;
+            }
+        })(data);
+        console.log('user updated: ', info);
+    } catch(err) {
+        info = {changes: 0, err: err.name + ': ' + err.message};
+        consoleError(err);
+    }
+    callback(info);
 }
 
 exports.updateDbUserPassword = function(data, callback) {
@@ -163,9 +178,10 @@ exports.updateDbUserActive = function(data, callback) {
 }
 
 // never return the password hash (this list is sent to the browser by /api/users)
+// quizCount: all the quizzes of the account, deleted ones included
 exports.dblistUsers = function(callback) {
     console.log('dblistUsers');
-    query('all', 'SELECT username, active FROM `kahootusers` ;', [], 'No result for users', [], callback);
+    query('all', 'SELECT U.username, U.active, (SELECT COUNT(*) FROM `kahootgames` G WHERE G.username=U.username) AS quizCount FROM `kahootusers` U ORDER BY U.username ;', [], 'No result for users', [], callback);
 }
 
 /*
@@ -180,6 +196,12 @@ exports.dbQueryActiveQuestions = function(quizz_id, callback) {
 exports.dbQueryAllQuestions = function(callback) {
     console.log('dbQueryAllQuestions');
     query('all', 'SELECT * FROM `kahootquestions` ORDER BY ordre, question_id;', [], 'No result for questions', [], callback);
+}
+
+// questions of the quizzes of one account (CSV export), same order as dbQueryAllQuestions
+exports.dbQueryQuestionsOfUser = function(user, callback) {
+    console.log('dbQueryQuestionsOfUser:', user);
+    query('all', 'SELECT Q.* FROM `kahootquestions` Q join `kahootgames` G on G.`id`=Q.`quizz_id` WHERE G.`username`=? ORDER BY Q.`ordre`, Q.`question_id`;', [user], 'No result for questions of user', [], callback);
 }
 
 exports.dblistQuestions = function(callback) {
@@ -228,6 +250,12 @@ exports.dbQueryAllMyGames = function(user, callback) {
     query('all', 'SELECT * FROM `kahootgames` WHERE `username`=? ;', [user], 'No result for my games', [], callback);
 }
 
+// admin view of the quizzes of an account: active or not, with the number of (active) questions
+exports.dbQueryGamesSummaryOfUser = function(user, callback) {
+    console.log('dbQueryGamesSummaryOfUser:', user);
+    query('all', 'SELECT G.id, G.name, G.description, G.active, (SELECT COUNT(*) FROM `kahootquestions` Q WHERE Q.quizz_id=G.id AND Q.active=1) AS questions FROM `kahootgames` G WHERE G.username=? ORDER BY G.id ;', [user], 'No result for games of user', [], callback);
+}
+
 exports.dbQueryAllActiveGames = function(callback) {
     console.log('dbQueryAllActiveGames');
     query('all', 'SELECT * FROM `kahootgames` WHERE `active`=1 ;', [], 'No result for games', [], callback);
@@ -252,6 +280,12 @@ exports.dblistGames = function(callback) {
 exports.dbInsertGame = function(data, author, callback) { // data = tableau d'objets (nommés)
     console.log('games creation');
     callback(insertRows('INSERT INTO `kahootgames` (`name`, `description`, `active`, `username`) VALUES (:name, :description, :active, :author) ;', data, 'game inserted: ', (game) => { game.author = author; }));
+}
+
+// "deletion" of a quiz: active=0 hides it, active=1 brings it back (questions and scores are kept)
+exports.dbUpdateGameActive = function(data, callback) { // data = {id, active}
+    console.log('dbUpdateGameActive');
+    callback(runWrite('UPDATE `kahootgames` SET active=:active WHERE id=:id ;', data, 'game active updated: '));
 }
 
 exports.dbUpdateGame = function(data, callback) {

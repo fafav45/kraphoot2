@@ -1,8 +1,8 @@
 /*
  * Shared authentication helpers.
- *  - HTTP Basic auth against kahootusers (bcrypt), used for admin and private routes
- *  - a signed, HttpOnly session cookie set on every authenticated HTTP request,
- *    which socket.io reads at connection time to know WHO is connected (see app.js io.use)
+ *  - login form (POST /login, see routes/pages.js) or HTTP Basic auth (scripts, tests) against kahootusers (bcrypt)
+ *  - a signed, HttpOnly session cookie, set on login and renewed on every authenticated HTTP request;
+ *    protected routes accept it, and socket.io reads it at connection time to know WHO is connected (see sockets/index.js)
  */
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
@@ -29,9 +29,8 @@ function decodeCredentials(authHeader) {
     return [decoded.slice(0, i), decoded.slice(i + 1)];
 }
 
-/* returns the username if the Basic credentials are valid and the user is active, else null */
-function verifyCredentials(authHeader) {
-    const [username, password] = decodeCredentials(authHeader);
+/* returns the username if the username / password are valid and the user is active, else null */
+function checkPassword(username, password) {
     if (!username || !password) return null;
     let ok = false;
     // dbQueryUser calls its callback synchronously (better-sqlite3 is synchronous)
@@ -43,6 +42,12 @@ function verifyCredentials(authHeader) {
         }
     });
     return ok ? username : null;
+}
+
+/* same, from an "Authorization: Basic xxx" header */
+function verifyCredentials(authHeader) {
+    const [username, password] = decodeCredentials(authHeader);
+    return checkPassword(username, password);
 }
 
 /* ------------------------------ session cookie ------------------------------ */
@@ -128,11 +133,20 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function sendUnauthorized(res, title, msg) {
-    // tells the browser to open the Basic authentication popup
-    res.set('WWW-Authenticate', 'Basic realm="admin_pages"');
+/* a browser navigation (not fetch / scripts / tests): it is sent to the login form instead of getting a 401 */
+function wantsHtml(req) {
+    return req.method === 'GET' && String(req.headers.accept || '').includes('text/html');
+}
+
+/* the Basic header, if sent, decides; otherwise the session cookie. Returns the username or null */
+function authenticate(req) {
+    if (req.headers.authorization) return verifyCredentials(req.headers.authorization);
+    return getSessionUser(req.headers.cookie);
+}
+
+function sendMessagePage(res, status, title, msg, links) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.status(401).send(`<!DOCTYPE html>
+    res.status(status).send(`<!DOCTYPE html>
     <html>
     <head>
         <title>Kraphoot</title>
@@ -149,16 +163,23 @@ function sendUnauthorized(res, title, msg) {
             <div class="cadre" style="border: 1px solid;width: 80%;margin: auto;">
                 <p id="kptmsg">${escapeHtml(msg)}</p>
             </div>
+            ${links || ''}
         </main>
     </body>
     </html>`);
+}
+
+function sendUnauthorized(req, res, title, msg) {
+    // tells scripts how to authenticate
+    res.set('WWW-Authenticate', 'Basic realm="admin_pages"');
+    sendMessagePage(res, 401, title, msg);
 }
 
 /* adminOnly: only the 'admin' user is accepted, otherwise any active user */
 function requireAuth(options) {
     const adminOnly = !!(options && options.adminOnly);
     return function (req, res, next) {
-        const username = verifyCredentials(req.headers.authorization);
+        const username = authenticate(req);
         if (username && (!adminOnly || username === ADMIN_USER)) {
             req.kptUser = username; // read with getAUthor(req) in app.js
             setSessionCookie(req, res, username);
@@ -166,7 +187,7 @@ function requireAuth(options) {
         }
 
         let msg;
-        if (!req.headers.authorization) {
+        if (!req.headers.authorization && !username) {
             msg = 'No credentials provided';
         } else if (username) {
             msg = 'Admin credentials required';
@@ -174,15 +195,29 @@ function requireAuth(options) {
             msg = 'Invalid credentials, or user deactivated';
         }
         console.log('auth refused: ' + msg + ' (' + req.method + ' ' + req.originalUrl + ')');
-        sendUnauthorized(res, adminOnly ? 'Admin Credentials' : 'Private Credentials', msg);
+
+        if (wantsHtml(req)) {
+            if (username) {
+                // logged in, but not as admin: a login loop would not help
+                return sendMessagePage(res, 403, 'Accès refusé', 'Cette page est réservée au compte admin.',
+                    '<h4 class="subtitle"><a class="link" href="/kptadmin">Mes quiz</a> &nbsp; <a class="link" href="/login?next=' +
+                    encodeURIComponent(req.originalUrl) + '">Changer de compte</a></h4>');
+            }
+            return res.redirect(303, '/login?next=' + encodeURIComponent(req.originalUrl));
+        }
+        sendUnauthorized(req, res, adminOnly ? 'Admin Credentials' : 'Private Credentials', msg);
     };
 }
 
 module.exports = {
     ADMIN_USER,
     decodeCredentials,
+    checkPassword,
+    authenticate,
     getSessionUser,
+    setSessionCookie,
     clearSessionCookie,
+    wantsHtml,
     isSameOrigin,
     requireAuth,
     requireAdminAuth: requireAuth({ adminOnly: true }),

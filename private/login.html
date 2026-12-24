@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Connexion | Kraphoot</title>
+        <link rel = "stylesheet" href = "/css/background.css">
+        <link rel = "stylesheet" href = "/css/common.css">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <main id="myContainer" class="MainContainer">
+            <h1 id = "title" class="title">Connexion</h1>
+
+            <p id="loginError" class="subtitle">{{ERROR}}</p>
+
+            <form id="loginForm" action="/login" method="post">
+                <input type="hidden" name="next" value="{{NEXT}}"/>
+
+                <div class="form-field">
+                    <label for="username">Pseudo</label>
+                    <input id = "username" class="inputField" type = "text" name="username" autocomplete="username" autofocus/>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Mot de passe</label>
+                    <input id = "password" class="inputField" type = "password" name="password" autocomplete="current-password"/>
+                </div>
+
+                <div class="form-field">
+                    <button id = "loginButton" class="kButton" type="submit">Se connecter</button>
+                </div>
+            </form>
+
+            <div style="text-align:center"><a href="/" class="link">Rejoindre un quizz</a></div>
+        </main>
+    </body>
+</html>

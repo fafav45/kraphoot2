@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const fs = require('fs');
-const {games} = require('./state');
+const {games, players} = require('./state');
 
 // Answers are accepted a little after the end of the question (network latency, host timer drift)
 const ANSWER_GRACE_SECONDS = 2;
@@ -9,7 +9,7 @@ const ANSWER_GRACE_SECONDS = 2;
 function newGamePin() {
     for (let i = 0; i < 100; i++) {
         const pin = crypto.randomInt(10000, 100000);
-        if (!games.games.some((g) => g.pin === pin)) return pin;
+        if (!games.getGameByPin(pin)) return pin;
     }
     return null;
 }
@@ -33,6 +33,26 @@ function scoreCalculation(socketId, questionPoints, totalTime, remainingTime) {
     return bonus;
 }
 
+// Ranks the players of a game at the end of a question. A question can end in two ways (all players
+// answered, host timer) so the ranking is done only once per question: previousRank would be lost otherwise.
+function updateRanksOnce(game) {
+    if (games.markRanked(game.hostId)) players.updateRanks(game.hostId);
+}
+
+// A question may have several correct answers. They are stored in the INTEGER column `correct` as the
+// digits of the answers: 2 = answer 2, 13 = answers 1 and 3. Also accepts "1,3" / "1 3" typed in the editor.
+// Returns the sorted list of distinct answers (1-4), or null if the value is invalid.
+function parseCorrectAnswers(value) {
+    const text = (value === undefined || value === null) ? '' : String(value).trim();
+    if (!/^[1-4]([\s,;]*[1-4])*$/.test(text)) return null;
+    return [...new Set(text.match(/[1-4]/g).map(Number))].sort();
+}
+
+// list of answers -> value stored in the database (13 for [1, 3])
+function correctAnswersToInt(list) {
+    return Number(list.join(''));
+}
+
 function checkFileExistsSync(filepath){
     let flag = true;
     try{
@@ -43,4 +63,4 @@ function checkFileExistsSync(filepath){
     return flag;
 }
 
-module.exports = {ANSWER_GRACE_SECONDS, newGamePin, scoreCalculation, checkFileExistsSync};
+module.exports = {ANSWER_GRACE_SECONDS, newGamePin, scoreCalculation, updateRanksOnce, parseCorrectAnswers, correctAnswersToInt, checkFileExistsSync};

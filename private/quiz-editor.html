@@ -1,45 +1,47 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Quiz Editor | Kraphoot</title>
-        <link rel = "stylesheet" href = "../../css/nobackground.css">
-        <link rel = "stylesheet" href = "../../css/quizCreator.css">
-        <link rel="stylesheet" href = "../../css/common.css"> 
+        <title>Modifier un quiz | Kraphoot</title>
+        <link rel = "stylesheet" href = "/css/background.css">
+        <link rel = "stylesheet" href = "/css/common.css">
+        <link rel = "stylesheet" href = "/css/quizEditor.css">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
         <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body>
-        <main id="myContainer" class="MainContainer">
-            <h1 id = "title" class="title">Kraphoot Quiz Editor Studio</h1>
-            
-            <div class="form-field">
-                <label id = "quizTitle" for="name">Titre du quizz</label>
-                <input id = "name" type = "text" name="name" class="kField" style="width: 400px;" autofocus/>
+        <main id="myContainer" class="MainContainer editorPage">
+            <div class="editorTop">
+                <a id="backLink" class="link" href="#" onclick="cancelQuiz(); return false;">&larr; Retour à mes quiz</a>
             </div>
 
-            <div class="form-field">
-                <label id = "quizDesc" for="desc">Description</label>
-                <input id = "desc" type = "text" name="desc" class="kField" style="width: 400px;"/>
+            <h1 id = "title" class="title">Modifier le quiz</h1>
+
+            <section class="editorCard quizInfo">
+                <div class="fieldBlock">
+                    <label id = "quizTitle" for="name">Titre du quiz</label>
+                    <input id = "name" type = "text" name="name" class="textInput" maxlength="200" autofocus/>
+                </div>
+                <div class="fieldBlock">
+                    <label id = "quizDesc" for="desc">Description</label>
+                    <input id = "desc" type = "text" name="desc" class="textInput" maxlength="2000"/>
+                </div>
+            </section>
+
+            <div id="editorMessage" class="editorMessage" style="display: none;"></div>
+
+            <div id = "allQuestions">
             </div>
-            <br><br>
-            <div id = "allQuestions"> 
+
+            <div class="actionBar">
+                <button id="addQuestionButton" type="button" class="editorBtn secondary" onclick="addQuestion()">+ Ajouter une question</button>
+                <button id="saveButton" type="button" class="editorBtn primary" onclick="updateDatabase()">Enregistrer le quiz</button>
+                <button id="cancelButton" type="button" class="editorBtn danger" onclick="cancelQuiz()">Annuler</button>
             </div>
-            <br>
-            <button onclick = "addQuestion()">Ajouter une autre question</button>
-            
-            <br>
-            <br>
-            
-            <div class="form-field">
-                <button onclick = "updateDatabase()">Mettre à jour le Quiz</button>
-            </div>
-            
-            <br>
-            
-            <button onclick = 'cancelQuiz()'>Annuler la modification et retourner à la sélection</button>
-            <br><br>
         </main>
-        <script src = "../../socket.io/socket.io.js"></script>
-        <script src = "../../js/libs/kraphoot.js"></script>
-        <script src = "../../js/edit.js"></script> 
+        <script src = "/socket.io/socket.io.js"></script>
+        <script src = "/js/libs/kraphoot.js"></script>
+        <script src = "/js/libs/quizForm.js"></script>
+        <script src = "/js/edit.js"></script>
     </body>
 </html>

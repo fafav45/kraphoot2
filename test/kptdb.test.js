@@ -37,7 +37,7 @@ describe('users', () => {
     test('the list of users never contains the password hash', () => {
         const users = call(dbo.dblistUsers);
         assert.ok(users.length >= 1);
-        users.forEach((u) => assert.deepEqual(Object.keys(u).sort(), ['active', 'username']));
+        users.forEach((u) => assert.deepEqual(Object.keys(u).sort(), ['active', 'quizCount', 'username']));
     });
 
     test('rename, change password, deactivate', () => {
@@ -48,6 +48,31 @@ describe('users', () => {
         assert.equal(call(dbo.dbQueryUser, 'carla').password, 'h2');
         assert.equal(call(dbo.updateDbUserActive, {userName: 'carla', active: 0}).changes, 1);
         assert.equal(call(dbo.dbQueryUser, 'carla'), undefined, 'a deactivated user is not returned');
+    });
+
+    test('renaming an account moves its quizzes to the new name', () => {
+        call(dbo.dbInsertUser, {username: 'dora', password: 'h'});
+        call(dbo.dbInsertGame, [{name: 'd1', description: '', active: 1}, {name: 'd2', description: '', active: 0}], 'dora');
+        const info = call(dbo.updateDbUserName, {oldUserName: 'dora', newUserName: 'dorothy'});
+        assert.equal(info.changes, 1);
+        assert.equal(info.quizzes, 2, 'active and inactive quizzes both follow');
+        assert.equal(call(dbo.dbQueryAllMyGames, 'dora').length, 0);
+        assert.equal(call(dbo.dbQueryAllMyGames, 'dorothy').length, 2);
+    });
+
+    test('renaming to a name already taken, or an unknown account, changes nothing', () => {
+        call(dbo.dbInsertUser, {username: 'eve', password: 'h'});
+        call(dbo.dbInsertUser, {username: 'fred', password: 'h'});
+        call(dbo.dbInsertGame, [{name: 'e1', description: '', active: 1}], 'eve');
+        const taken = call(dbo.updateDbUserName, {oldUserName: 'eve', newUserName: 'fred'});
+        assert.equal(taken.changes, 0);
+        assert.match(taken.err, /UNIQUE/);
+        assert.equal(call(dbo.dbQueryAllMyGames, 'eve').length, 1, 'the quizzes stay with the old name');
+        assert.equal(call(dbo.dbQueryAllMyGames, 'fred').length, 0);
+
+        const unknown = call(dbo.updateDbUserName, {oldUserName: 'ghost', newUserName: 'phantom'});
+        assert.equal(unknown.changes, 0);
+        assert.equal(unknown.err, undefined);
     });
 
     test('a missing parameter is reported in info.err, never thrown', () => {
@@ -119,6 +144,47 @@ describe('games and questions', () => {
         const upd = call(dbo.dbUpdateQuestion, [Object.assign({}, target, {question: 'changed', active: 1})]);
         assert.equal(upd.changes, 1);
         assert.equal(call(dbo.dbQueryActiveQuestions, quizId).find((q) => q.question_id === target.question_id).question, 'changed');
+    });
+
+    test('dbUpdateGameActive hides and brings back a quiz, without losing its questions', () => {
+        const before = call(dbo.dbQueryActiveQuestions, quizId).length;
+        assert.equal(call(dbo.dbUpdateGameActive, {id: quizId, active: 0}).changes, 1);
+        assert.equal(call(dbo.dbQueryGame, quizId).active, 0);
+        assert.ok(!call(dbo.dbQueryAllActiveGamesOfUser, 'bob').some((g) => g.id === quizId));
+        assert.ok(call(dbo.dbQueryAllMyGames, 'bob').some((g) => g.id === quizId), 'the admin view still lists it');
+        assert.equal(call(dbo.dbQueryActiveQuestions, quizId).length, before);
+
+        assert.equal(call(dbo.dbUpdateGameActive, {id: quizId, active: 1}).changes, 1);
+        assert.ok(call(dbo.dbQueryAllActiveGamesOfUser, 'bob').some((g) => g.id === quizId));
+    });
+
+    test('dbQueryGamesSummaryOfUser lists active and deleted quizzes with their number of active questions', () => {
+        const list = call(dbo.dbQueryGamesSummaryOfUser, 'bob');
+        const mine = list.find((g) => g.id === quizId);
+        assert.deepEqual(Object.keys(mine).sort(), ['active', 'description', 'id', 'name', 'questions']);
+        assert.equal(mine.questions, call(dbo.dbQueryActiveQuestions, quizId).length);
+        call(dbo.dbUpdateGameActive, {id: quizId, active: 0});
+        assert.equal(call(dbo.dbQueryGamesSummaryOfUser, 'bob').find((g) => g.id === quizId).active, 0);
+        call(dbo.dbUpdateGameActive, {id: quizId, active: 1});
+        assert.deepEqual(call(dbo.dbQueryGamesSummaryOfUser, 'nobody'), []);
+    });
+
+    test('dbUpdateGameActive: unknown quiz and missing parameter', () => {
+        assert.equal(call(dbo.dbUpdateGameActive, {id: 424242, active: 0}).changes, 0);
+        assert.ok(call(dbo.dbUpdateGameActive, {id: quizId}).err);
+    });
+
+    test('dbQueryQuestionsOfUser only returns the questions of the quizzes of the account', () => {
+        const other = call(dbo.dbInsertGameQuestions, {name: 'Other', description: '', author: 'zoe', questions: [question(1)]});
+        const mine = call(dbo.dbQueryQuestionsOfUser, 'bob');
+        assert.ok(mine.length >= 4);
+        assert.ok(mine.every((q) => q.quizz_id === quizId));
+        const zoe = call(dbo.dbQueryQuestionsOfUser, 'zoe');
+        assert.equal(zoe.length, 1);
+        assert.equal(zoe[0].quizz_id, other.gameId);
+        assert.deepEqual(call(dbo.dbQueryQuestionsOfUser, 'nobody'), []);
+        const orders = mine.map((q) => q.ordre);
+        assert.deepEqual(orders, orders.slice().sort((a, b) => a - b));
     });
 
     test('a deactivated question is not returned by dbQueryActiveQuestions', () => {

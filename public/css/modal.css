@@ -93,45 +93,75 @@
   cursor: pointer;
 }
 
-.modalScoreNum {
-  float: left;
-  width: 10%;
+/* Tableau des scores en cours de partie */
+
+.Modal-scores {
+  max-width: 800px;
 }
 
-.modalScoreName {
-  float: left;
-  width: 30%;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-
-.progressbar {
-  height: 2em;
+.scoreboardTitle {
+  margin: 0 0 20px 0;
   text-align: center;
-  line-height: 2;
-  background-repeat: no-repeat;
-  background-size: 0;
-  /*background-color: grey;*/
-  float: left;
-  width: 59%;
+  font-size: 34px;
+  font-weight: 700;
 }
 
-.modalScoreScore {
-  float: left;
-  width: 10%;
+.scoreRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 0 20px;
+  min-height: 56px;
+  border-radius: 6px;
+  background-color: #3A3B3A;
+  color: #fff;
+  font-size: 24px;
+}
+
+.scoreRow-first {
+  background-color: rgb(70, 134, 41);
+}
+
+.scoreRow > div {
+  font-weight: 400;
+}
+
+.scoreRank {
+  flex: 0 0 50px;
+  font-weight: 700;
+}
+
+.scoreName {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scorePoints {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.scoreChange {
+  flex: 0 0 70px;
+  text-align: right;
+  font-size: 20px;
+}
+
+/* places gagnées / perdues depuis le classement précédent */
+.scoreUp {
+  color: #9be37b;
+}
+
+.scoreDown {
+  color: #ff8a9b;
 }
 
 #modalGameBottom{
   /* position: absolute; */
   bottom: 5px;
   right: 5px;
-}
-
-.progress-yellow {
-  /*border: 1px solid #AA5;*/
-  background-image: linear-gradient(to right, rgb(216, 158, 0), rgb(216, 158, 0) 100%);
-}
-
-.progress-green {
-  background-image: linear-gradient(to right, rgb(38, 137, 12), rgb(38, 137, 12) 100%);
 }

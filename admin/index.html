@@ -1,55 +1,80 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Admin | Kraphoot</title>
-        <!-- host_index -->
-        <link rel = "stylesheet" href = "../css/host.css">
-        <link rel = "stylesheet" href = "../css/background.css">
-        <link rel = "stylesheet" href = "../css/common.css">
+        <title>Administration | Kraphoot</title>
+        <link rel = "stylesheet" href = "/css/background.css">
+        <link rel = "stylesheet" href = "/css/common.css">
+        <link rel = "stylesheet" href = "/css/admin.css">
+        <link rel="icon" href="/favicon.ico" type="image/x-icon">
         <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body>
-        <main id="myContainer" class="MainContainer">
-            <h1 id = "title" class="title">Kraphoot Administration</h1>
+        <main id="myContainer" class="MainContainer adminPage">
+            <div id="accountBar" class="accountBar">
+                <span id="accountName"></span>
+                <a id="myQuizLink" class="link" href="/kptadmin">Mes quiz</a>
+                <a id="logoutLink" class="link" href="/logout">Se déconnecter</a>
+            </div>
 
-            <a id="upload" class="link" href="/picture/upload">send a picture</a><br>
-            <a id="importgames" class="link"  href="/games/import/" >import games</a><br>
-            <a id="importquestions" class="link"  href="/questions/import" >import questions</a><br>
+            <h1 id = "title" class="title">Administration</h1>
 
-            <a id="exportgames" class="link"  href="/games/export" >export games</a><br>
-            <a id="exportquestions" class="link"  href="/questions/export" >export questions</a><br>
-            <a id="exportScores" class="link"  href="/scores/export/" >export scores</a><br>
+            <div id="message" class="adminMessage" style="display: none;"></div>
 
-            <a id="edit" class="link" onclick="editGame(1)" href="#" data-gameid="4">Edit quizz</a><br>
+            <section id="usersSection" class="adminSection">
+                <h2>Comptes</h2>
+                <table id="usersTable" class="adminTable">
+                    <thead>
+                        <tr><th>Compte</th><th>Actif</th><th>Quiz</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="allUsers"></tbody>
+                </table>
+                <p><a id="createUser" class="link" href="/user/create">Créer un compte</a></p>
+            </section>
 
-            <a id="createUser" class="link"  href="/user/create" >account creation</a><br>
-            <a id="editUsers" class="link"  href="/editUsers" >users edition</a><br>
-            <a id="initlog" class="link"  href="#" onclick="adminAction('/initlog', 'Empty the log file ?'); return false;" >empties logs</a><br>
-            <a id="getlog" class="link"  href="/log" >get logs</a><br>
-            <a id="truncate" class="link"  href="#" onclick="adminAction('/truncate', 'DELETE all scores, games and questions ? This can not be undone.'); return false;" >truncate all tables</a><br>
+            <section id="quizSection" class="adminSection">
+                <h2>Quiz d'un compte</h2>
+                <label for="quizUser">Compte :</label>
+                <select id="quizUser"></select>
+                <table id="quizTable" class="adminTable">
+                    <thead>
+                        <tr><th>N°</th><th>Nom</th><th>Description</th><th>Questions</th><th>État</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="userQuizzes"></tbody>
+                </table>
+            </section>
 
-            <br><br>
+            <section id="logSection" class="adminSection">
+                <h2>Logs</h2>
+                <button id="refreshLog" type="button" class="btn small">Actualiser</button>
+                <a id="getlog" class="btn small btnSecondary" href="/log">Télécharger</a>
+                <button id="initlog" type="button" class="btn small btnDanger">Vider</button>
+                <div id="logInfo"></div>
+                <pre id="logLines"></pre>
+            </section>
 
-            <a id="usersDb" class="link"  href="/api/users" >Users</a><br>
-            <a id="gamesDb" class="link"  href="/api/games" >Games</a><br>
-            <a id="questionsDb" class="link"  href="/api/questions" >Questions</a><br>
-            <br>
-            <a id="phplite" class="link"  href="/phplite/" >PHPLite (pwd standard)</a><br>
-
+            <section id="dataSection" class="adminSection">
+                <h2>Données</h2>
+                <p class="adminLinks">
+                    <a id="upload" class="link" href="/picture/upload">Envoyer une image</a>
+                    <a id="importgames" class="link" href="/games/import/">Importer des quiz</a>
+                    <a id="importquestions" class="link" href="/questions/import">Importer des questions</a>
+                </p>
+                <p class="adminLinks">
+                    <a id="exportgames" class="link" href="/games/export">Exporter tous les quiz</a>
+                    <a id="exportquestions" class="link" href="/questions/export">Exporter toutes les questions</a>
+                    <a id="exportScores" class="link" href="/scores/export">Exporter tous les scores</a>
+                </p>
+                <p class="adminLinks">
+                    <a id="usersDb" class="link" href="/api/users">Comptes (JSON)</a>
+                    <a id="gamesDb" class="link" href="/api/games">Quiz (JSON)</a>
+                    <a id="questionsDb" class="link" href="/api/questions">Questions (JSON)</a>
+                </p>
+                <p>
+                    <button id="truncate" type="button" class="btn small btnDanger">Vider toutes les tables</button>
+                </p>
+            </section>
         </main>
-        <script>
-            // destructive actions are POST requests (never a simple link: a GET can be triggered from any other site)
-            async function adminAction(url, question) {
-                if (!confirm(question)) return;
-                try {
-                    const response = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } });
-                    const data = await response.json();
-                    alert(data.message || (response.ok ? 'Done' : 'Error ' + response.status));
-                } catch (e) {
-                    alert('Request failed: ' + e.message);
-                }
-            }
-        </script>
+        <script src = "/js/adminPage.js"></script>
     </body>
 </html>
-

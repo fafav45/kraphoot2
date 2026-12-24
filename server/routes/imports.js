@@ -1,14 +1,14 @@
-const path = require('path');
 const fs = require('fs');
 const formidable = require('formidable');
 const sharp = require('sharp');
 const csv = require('csv-parser');
 const dbo = require('../kptdb');
 const {requirePrivateAuth: privateMiddleware} = require('../auth');
-const {uploadFolder, pictureFolder} = require('../paths');
+const {uploadFolder} = require('../paths');
+const {picturePath, removePicture} = require('../pictures');
 const {cleanForLog} = require('../validation');
 const {getManagedQuiz} = require('../quizAccess');
-const {getAUthor, displayMessagePage} = require('../httpHelpers');
+const {getAUthor, displayMessagePage, requireFetchHeader, jsonBody, sendJson} = require('../httpHelpers');
 
 // CSV imports and question pictures (uploads go to tmp/uploads and are always deleted)
 module.exports = function registerImportRoutes(app) {
@@ -193,6 +193,23 @@ module.exports = function registerImportRoutes(app) {
                 console.log(lignesLues + ' lignes lues');
 
                 if (results.length > 0) {
+                    // the whole file is checked before the first insertion: one foreign or invalid quizz_id refuses everything
+                    const allowed = new Map();
+                    const user = getAUthor(req);
+                    const refused = results.findIndex((row) => {
+                        const text = String(row.quizz_id === undefined ? '' : row.quizz_id).trim();
+                        if (!/^\d{1,9}$/.test(text)) return true;
+                        const quizId = parseInt(text, 10);
+                        if (!allowed.has(quizId)) allowed.set(quizId, !!getManagedQuiz(user, quizId));
+                        row.quizz_id = quizId;
+                        return !allowed.get(quizId);
+                    });
+                    if (refused !== -1) {
+                        console.log('questions import refused at line ' + (refused + 1));
+                        res.setHeader("Content-Type", "text/html; charset=utf-8");
+                        res.status(403).end(displayMessagePage('Error', 'Ligne ' + (refused + 1) + ' : quizz_id invalide ou quiz qui ne vous appartient pas. Rien n\'a été importé.'));
+                        return;
+                    }
                     dbo.dbInsertQuestion(results, function(result) {
                        console.log('total question inserted: ', result.changes);
                        res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -225,6 +242,8 @@ module.exports = function registerImportRoutes(app) {
                 });
             };
             const reply = (status, title, msg) => {
+                // the quiz editor sends the picture with fetch (X-Requested-With) and shows the answer in its page
+                if (req.get('X-Requested-With') === 'fetch') return sendJson(res, status, {ok: status < 400, message: msg});
                 res.setHeader("Content-Type", "text/html; charset=utf-8");
                 res.status(status).end(displayMessagePage(title, msg));
             };
@@ -271,7 +290,7 @@ module.exports = function registerImportRoutes(app) {
             }
 
             // the target name is built from validated integers only (the client file name is never used)
-            const newFilePath = path.join(pictureFolder, quizId + '_' + questionId + '.png');
+            const newFilePath = picturePath(quizId, questionId);
             sharp(myFile.filepath)
                 .resize(null, 500)
                 .png()
@@ -285,5 +304,21 @@ module.exports = function registerImportRoutes(app) {
                     fail(400, 'file is not a valid image');
                 });
         });
+    });
+
+    // Removes the picture of a question (JSON body {quizId, questionId}); same checks as the upload
+    app.post('/deleteQuestionPicture', privateMiddleware, requireFetchHeader, jsonBody, (req, res) => {
+        console.log('/deleteQuestionPicture');
+        const {quizId, questionId} = req.body || {};
+        if (!Number.isInteger(quizId) || !Number.isInteger(questionId) || quizId < 0 || questionId < 0) {
+            return sendJson(res, 400, {ok: false, message: 'Invalid quiz or question id'});
+        }
+        if (!getManagedQuiz(getAUthor(req), quizId)) {
+            return sendJson(res, 403, {ok: false, message: 'Quiz not found or not allowed'});
+        }
+        if (!removePicture(quizId, questionId)) {
+            return sendJson(res, 404, {ok: false, message: 'No picture for this question'});
+        }
+        sendJson(res, 200, {ok: true, message: 'Picture removed'});
     });
 };

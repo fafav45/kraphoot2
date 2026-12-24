@@ -161,44 +161,19 @@ socket.on('questionOver', function(data){
     questionPicture.innerHTML = '';
     questionPicture.style.display = 'block';
     
-    //Shows user correct answer with effects on elements
-    if(correct == 1){
-        docAnswer2.style.opacity = "60%";
-        docAnswer3.style.opacity = "60%";
-        docAnswer4.style.opacity = "60%";
-        //let current = docAnswer1.innerHTML; 
-
-        //docAnswer1.innerHTML = '<span class="coche">&#10004</span>' + "&nbsp;" + current;
-        docCocheAnswer1.style.display = "inline-block";
-/*
-			<div id="answer1" class="answers-host-common kh-green">
-				<div class="iconAnswer">
-					<img src="../../images/square.svg" width="20px">
-				</div>
-				<div class="txtAnswer">
-					<h3 id="txtAnswer1">Answer</h3>
-				</div>
-				<div id="cocheAnswer1" class="cocheAnswer">
-					<span class="coche" style="display: none;">✔</span>
-				</div>
-			</div>
-*/
-
-    }else if(correct == 2){
-        docAnswer1.style.opacity = "60%";
-        docAnswer3.style.opacity = "60%";
-        docAnswer4.style.opacity = "60%";
-        docCocheAnswer2.style.display = "inline-block";
-    }else if(correct == 3){
-        docAnswer1.style.opacity = "60%";
-        docAnswer2.style.opacity = "60%";
-        docAnswer4.style.opacity = "60%";
-        docCocheAnswer3.style.display = "inline-block";
-    }else if(correct == 4){
-        docAnswer1.style.opacity = "60%";
-        docAnswer2.style.opacity = "60%";
-        docAnswer3.style.opacity = "60%";
-        docCocheAnswer4.style.display = "inline-block";
+    // Shows user correct answers with effects on elements
+    // "correct" holds the digits of the correct answers: 2 = answer 2, 13 = answers 1 and 3
+    const correctDigits = String(correct).replace(/[^1-4]/g, ''); // "1,3" (CSV import) -> "13"
+    const docAnswers = [docAnswer1, docAnswer2, docAnswer3, docAnswer4];
+    const docCoches = [docCocheAnswer1, docCocheAnswer2, docCocheAnswer3, docCocheAnswer4];
+    if(/^[1-4]+$/.test(correctDigits)){
+        for(let n = 1; n <= 4; n++){
+            if(correctDigits.includes(String(n))){
+                docCoches[n - 1].style.display = "inline-block";
+            }else{
+                docAnswers[n - 1].style.opacity = "60%";
+            }
+        }
     }
     
     for(let i = 0; i < playerData.length; i++){
@@ -222,15 +197,14 @@ socket.on('questionOver', function(data){
 
 
     // <div class = "square kh-green" id = "square1"><span class="kh-white">x</span></div>
+    // chaque barre affiche le symbole de sa réponse (triangle, losange, rond, carré) puis le nombre de réponses
     document.getElementById('gameSquares').style.display = "block";
-    docSquare1.querySelector("span").innerHTML = answer1;
-    docSquare1.style.display = "inline-block";
-    docSquare2.querySelector("span").innerHTML = answer2;
-    docSquare2.style.display = "inline-block";
-    docSquare3.querySelector("span").innerHTML = answer3;
-    docSquare3.style.display = "inline-block";
-    docSquare4.querySelector("span").innerHTML = answer4;
-    docSquare4.style.display = "inline-block";
+    const symbols = ["\u25B2", "\u25C6", "\u25CF", "\u25A0"];
+    const counts = [answer1, answer2, answer3, answer4];
+    [docSquare1, docSquare2, docSquare3, docSquare4].forEach((docSquare, i) => {
+        docSquare.querySelector("span").textContent = symbols[i] + " " + counts[i];
+        docSquare.style.display = "inline-block";
+    });
     
     docSquare1.style.height = pAnswer1 + "px";
     docSquare2.style.height = pAnswer2 + "px";
@@ -317,85 +291,77 @@ socket.on('cancelHostPlayerGame', function(){ //
 });
 
 
+// place actuelle d'un joueur (ex aequo partagés : 1, 2, 2, 3), position dans la liste si pas encore classé
+function playerRank(player, index){
+    return (player.rank !== null && player.rank !== undefined) ? player.rank : index + 1;
+}
+
+// places gagnées depuis le classement précédent (négatif = places perdues), null si pas encore connu
+function rankChange(player){
+    if(player.rank === null || player.rank === undefined || player.previousRank === null || player.previousRank === undefined){
+        return null;
+    }
+    return player.previousRank - player.rank;
+}
+
+// mouvement en texte : " ▲2" (gagne 2 places), " ▼1" (perd 1 place), "" sinon
+function rankMovement(player){
+    const gain = rankChange(player);
+    if(gain > 0) return " \u25B2" + gain;
+    if(gain < 0) return " \u25BC" + (-gain);
+    return "";
+}
+
+// Tableau des scores en cours de partie (modale) : rang, pseudo, score et progression
 socket.on('hostModalScores', function(data){ // playersInGame
     console.log("hostGame.js::on hostModalScores");
 
-    console.log(data);
-    // iterations sur data (playersInGame)
-
-
     let modal = document.getElementById('myModal');
-    //let body = document.getElementsByTagName('body');
     let container = document.getElementById('myContainer');
 
-    // on ecrit dans le div modalGameScores
     let modalGameScores = document.getElementById('modalGameScores');
-    // supprimer les éléments fils
-    modalGameScores.innerHTML = '';
+    modalGameScores.innerHTML = ''; // supprimer les éléments fils
 
-    let num = 1;
     // on affiche seulement les 8 premiers
     let maxPlayers = (data.length > 8)?8:data.length;
 
-    // <div class="progress-group">
-    let newItemGroup=document.createElement("div");
-    newItemGroup.classList.add("progress-group");
-
-    let maxScore = 0;
     for(let i = 0; i < maxPlayers; i++){
-        if (parseInt(data[i].score) > maxScore) {
-            maxScore = parseInt(data[i].score);
+        const player = data[i];
+        const rank = playerRank(player, i);
+        const gain = rankChange(player);
+
+        const row = document.createElement("div");
+        row.classList.add("scoreRow");
+        if(rank === 1) row.classList.add("scoreRow-first");
+
+        const rankCell = document.createElement("div");
+        rankCell.classList.add("scoreRank");
+        rankCell.textContent = rank;
+
+        const nameCell = document.createElement("div");
+        nameCell.classList.add("scoreName");
+        nameCell.textContent = player.name;
+
+        const pointsCell = document.createElement("div");
+        pointsCell.classList.add("scorePoints");
+        pointsCell.textContent = Math.trunc(Number(player.score));
+
+        // progression : places gagnées (vert) ou perdues (rouge), rien si inchangé ou pas encore classé
+        const changeCell = document.createElement("div");
+        changeCell.classList.add("scoreChange");
+        if(gain !== null && gain !== 0){
+            const badge = document.createElement("span");
+            badge.classList.add(gain > 0 ? "scoreUp" : "scoreDown");
+            badge.textContent = (gain > 0 ? "\u25B2" : "\u25BC") + Math.abs(gain);
+            changeCell.appendChild(badge);
         }
+
+        row.appendChild(rankCell);
+        row.appendChild(nameCell);
+        row.appendChild(pointsCell);
+        row.appendChild(changeCell);
+        modalGameScores.appendChild(row);
     }
-
-	for(let i = 0; i < maxPlayers; i++){
-        console.log(num + " | " + data[i].name + " | " + parseInt(data[i].score));
-
-		let newItem=document.createElement("div");
-        let newItemNum=document.createElement("div");
-        newItemNum.classList.add("modalScoreNum");
-        let newItemName=document.createElement("div");
-        newItemName.classList.add("modalScoreName");
-
-        let newItemBar=document.createElement("div");
-        newItemBar.classList.add("progressbar");
-        newItemBar.classList.add("progress-yellow");
-        //newItemBar.classList.add("progress-green");
-
-        //newItemBar.dataset.value = parseInt(data[i].score); // data-value pour progress-bar
-        //newItemBar.dataset.value = parseInt( data[i].score / maxScore * 100); // data-value pour progress-bar
-
-        //let floatValue = data[i].score / maxScore * 100 ;
-        //let floatValue = data[i].score ;
-        newItemBar.dataset.value = data[i].score.toFixed(0);
-        newItemBar.dataset.max = maxScore.toFixed(0);
-
-        //let newItemScore=document.createElement("div");
-        //newItemScore.classList.add("modalScoreScore");
-
-        newItemNum.innerText = num;
-        newItemName.innerText = data[i].name;
-        //newItemScore.innerText = parseInt(data[i].score);
-        newItem.appendChild(newItemNum);
-        newItem.appendChild(newItemName);
-        newItem.appendChild(newItemBar);
-        
-        //newItem.appendChild(newItemScore);
-
-        //modalGameScores.appendChild(newItem);
-
-        newItemGroup.appendChild(newItem);
-
-		//newItem.classList.add("winner");
-		//let newH3Item=document.createElement("H3");
-		//newH3Item.innerText = num + ". " + data[i].name + " (" + parseInt(data[i].score) + " points)"; 
-		//newItem.appendChild(newH3Item);
-		//gameScores.appendChild(newItem);
-		num += 1;
-	}
-    modalGameScores.appendChild(newItemGroup);
-
-    // il faut ajouter de viv class=clear:both
 
     modal.className = "Modal is-visuallyHidden";
     setTimeout(function() {
@@ -403,10 +369,51 @@ socket.on('hostModalScores', function(data){ // playersInGame
       modal.className = "Modal";
     }, 100);
     container.parentElement.className = "ModalOpen";
-
-    // appel fonction de modal.js
-    lanceAnimation();
 });
+
+// Podium des 3 premiers : le 1er au centre, le 2e à gauche, le 3e à droite.
+// Les 3 marches sont toujours affichées, même s'il y a moins de 3 joueurs : une marche sans joueur
+// n'a ni pseudo ni score. Médaille et hauteur de marche suivent la place (rank) : des ex aequo
+// partagent la même médaille.
+function buildPodium(data){
+    const podium = document.createElement("div");
+    podium.classList.add("podium");
+
+    const medals = {1: "gold", 2: "silver", 3: "bronze"};
+    // un emplacement par position (0, 1, 2) : le joueur s'il existe, sinon la place de la position
+    const top = [0, 1, 2].map((i) => {
+        const player = data[i]; // undefined s'il y a moins de 3 joueurs
+        return {player: player, place: player ? Math.min(playerRank(player, i), 3) : i + 1};
+    });
+    // ordre d'affichage : 2e, 1er, 3e
+    const display = [top[1], top[0], top[2]];
+
+    // chaque marche contient la médaille, puis le pseudo et le score si un joueur y est
+    display.forEach((item) => {
+        const step = document.createElement("div");
+        step.classList.add("podiumStep", "podiumStep" + item.place);
+
+        const medal = document.createElement("div");
+        medal.classList.add("podiumMedal", "medal-" + medals[item.place]);
+        medal.textContent = item.place;
+        step.appendChild(medal);
+
+        if(item.player){
+            const name = document.createElement("div");
+            name.classList.add("podiumName");
+            name.textContent = item.player.name;
+
+            const score = document.createElement("div");
+            score.classList.add("podiumScore");
+            score.textContent = Math.trunc(Number(item.player.score));
+
+            step.appendChild(name);
+            step.appendChild(score);
+        }
+        podium.appendChild(step);
+    });
+    return podium;
+}
 
 socket.on('GameOver', function(data){ // playersInGame
 
@@ -449,19 +456,19 @@ socket.on('GameOver', function(data){ // playersInGame
 	// new
 
 	let gameScores = document.getElementById('gameScores');
-	
-	let num = 1;
 
-	for(let i = 0; i < data.length; i++){
+	   // podium des 3 premiers, puis la liste des suivants
+	   gameScores.appendChild(buildPodium(data));
+
+	for(let i = 3; i < data.length; i++){
 		let newItem=document.createElement("div");
 		newItem.classList.add("winner");
 		let newH3Item=document.createElement("H3");
-        newH3Item.innerText = num + ". " + data[i].name + " (" + data[i].score + " points)";  
+	       newH3Item.innerText = playerRank(data[i], i) + ". " + data[i].name + " (" + data[i].score + " points)" + rankMovement(data[i]);
 		newItem.appendChild(newH3Item);
 		gameScores.appendChild(newItem);
-		num += 1;
 	}
-    gameScores.style.display = "block";
+	   gameScores.style.display = "block";
 	
     
 	let homeLink = document.createElement("a");

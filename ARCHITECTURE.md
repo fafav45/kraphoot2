@@ -87,8 +87,8 @@ kraphoot/
 ├── public/                  # Fichiers statiques publics (HTML, CSS, JS client, images)
 │   ├── js/                  # Scripts navigateurs (hostGame.js, playerGame.js, etc.)
 │   └── pictures/            # Images associées aux questions (<quizId>_<questionId>.png)
-├── private/                 # Pages réservées aux utilisateurs connectés (create.pug, etc.)
-├── admin/                   # Pages statiques d'administration (editUsers.html, etc.)
+├── private/                 # Pages réservées aux utilisateurs connectés (index.html = « Mes quiz », login.html, quiz-creator.pug, etc.)
+├── admin/                   # Pages statiques d'administration (index.html = page d'administration)
 └── test/                    # Suite de tests automatisés (node --test)
 ```
 
@@ -204,7 +204,7 @@ sequenceDiagram
 ## 5. Sécurité et Contrôle d'accès
 
 ### Authentification & Sessions
-- **Connexion HTTP Basic** sur [`server/auth.js`](server/auth.js:1). Les identifiants sont vérifiés contre `kahootusers` avec `bcrypt`.
+- **Connexion par formulaire** (`GET` et `POST /login`) sur [`server/auth.js`](server/auth.js:1) : les identifiants sont vérifiés contre `kahootusers` avec `bcrypt` (`checkPassword()`), puis le cookie de session est posé. L'en-tête HTTP Basic reste accepté pour les scripts et les tests. Sans session, un navigateur est redirigé vers `/login?next=` (chemin interne uniquement), les autres clients reçoivent un 401, et un compte non admin sur une page d'administration une page 403. `/logout` supprime le cookie ; `GET /whoami` donne le compte connecté.
 - **Cookie de session signé `kpt_session`** :
   - Contient le nom d'utilisateur signé par HMAC SHA-256 (`KRAPHOOT_SESSION_SECRET`).
   - Flag `HttpOnly` et `SameSite=Lax`.
@@ -213,7 +213,9 @@ sequenceDiagram
 
 ### Contrôle des privilèges
 - Les joueurs n'ont pas de compte et interagissent uniquement par leur socket joueur et le PIN.
-- L'administration (`/admin`, `/editUsers`, `/api/*`) requiert le rôle `admin`.
+- L'administration (`/admin`, `/api/*`, `/log`) requiert le rôle `admin` (`/editUsers` redirige vers `/admin`).
+- Les exports CSV sont limités aux quiz du compte connecté, sauf pour l'admin ; l'import de questions vérifie chaque ligne avec `getManagedQuiz()` avant toute insertion.
+- La suppression d'un quiz est logique (`active=0`) : `getManagedQuiz()` cache un quiz inactif à son auteur, l'admin le voit et peut le réactiver.
 - La création et l'animation de quiz sont protégées par `getManagedQuiz()` : un utilisateur ne peut héberger ou modifier que ses propres quiz (sauf l'administrateur qui a accès à tous les quiz).
 
 ### Protection CSRF & Validation

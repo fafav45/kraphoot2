@@ -1,6 +1,8 @@
 const dbo = require('../kptdb');
 const {isNonEmptyString, cleanForLog} = require('../validation');
 const {getManagedQuiz} = require('../quizAccess');
+const {parseCorrectAnswers, correctAnswersToInt} = require('../gameLogic');
+const {removePicture} = require('../pictures');
 
 // Quiz creation / edition (author or admin only), and client side log
 module.exports = function registerQuizHandlers({socket, on, ack}) {
@@ -54,7 +56,9 @@ module.exports = function registerQuizHandlers({socket, on, ack}) {
             if (Number.isNaN(n)) return fallback;
             return (n >= min && n <= max) ? n : null;
         };
-        const correct = intInRange(q.correct, 1, 4, null);
+        // one or several correct answers (1-4), stored as digits: 13 = answers 1 and 3
+        const correctList = parseCorrectAnswers(q.correct);
+        const correct = correctList ? correctAnswersToInt(correctList) : null;
         const time = intInRange(q.timeToAnswer !== undefined ? q.timeToAnswer : q.time, 1, 600, null);
         const points = intInRange(q.points, 0, 100000, null);
         const morepoints = intInRange(q.bonus !== undefined ? q.bonus : q.morepoints, 0, 1, null);
@@ -103,6 +107,28 @@ module.exports = function registerQuizHandlers({socket, on, ack}) {
         });
     });
 
+    // "deletion" of a quiz: logical (active=0), the admin can bring it back. Acknowledged with {ok, err}
+    on('deleteQuiz', (id, callback) => {
+        console.log("on deleteQuiz, id:", cleanForLog(id));
+
+        if (!socket.kptUser) {
+            socket.emit('sessionExpired');
+            return ack(callback, {ok: false, err: 'Not logged in'});
+        }
+        if (!Number.isInteger(id) || id <= 0) return ack(callback, {ok: false, err: 'Invalid quiz'});
+        // author or admin only; a quiz already deleted is hidden from its author by getManagedQuiz
+        const quiz = getManagedQuiz(socket.kptUser, id);
+        if (!quiz) {
+            console.log('deleteQuiz refused (user: ' + socket.kptUser + ')');
+            return ack(callback, {ok: false, err: 'Quiz not found or not allowed'});
+        }
+        dbo.dbUpdateGameActive({id: quiz.id, active: 0}, function(result) {
+            if (result.err || result.changes !== 1) return ack(callback, {ok: false, err: 'Quiz not deleted'});
+            console.log('quiz ' + quiz.id + ' deleted by ' + socket.kptUser);
+            ack(callback, {ok: true});
+        });
+    });
+
     on('updateQuizz', function(data){
         console.log("on updateQuizz");
 
@@ -146,7 +172,11 @@ module.exports = function registerQuizHandlers({socket, on, ack}) {
                     console.log('total questions updated: ', result.changes);
                     
                     if(result.changes >= 0) {
-                        iChangedQuestions += result.changes; 
+                        iChangedQuestions += result.changes;
+                        // a deactivated question is a deleted one: its picture goes with it
+                        if (sanitized[i].active === 0 && result.changes > 0 && removePicture(quizId, question_id)) {
+                            console.log('picture of question ' + question_id + ' removed');
+                        }
                     } else {
                         console.error('No row updated, error');
                     }

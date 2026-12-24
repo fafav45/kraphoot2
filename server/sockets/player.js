@@ -1,7 +1,7 @@
 const dbo = require('../kptdb');
 const {games, players} = require('../state');
 const {isNonEmptyString, cleanForLog} = require('../validation');
-const {ANSWER_GRACE_SECONDS, scoreCalculation} = require('../gameLogic');
+const {ANSWER_GRACE_SECONDS, scoreCalculation, updateRanksOnce, parseCorrectAnswers} = require('../gameLogic');
 
 // Player side of a game: join, answer, score (players are anonymous)
 module.exports = function registerPlayerHandlers({io, socket, on}) {
@@ -19,33 +19,31 @@ module.exports = function registerPlayerHandlers({io, socket, on}) {
         let gameAlreadyStarted = false; //If a game is found with pin provided by player
         
         
-        //For each game in the Games class
-        for(let i = 0; i < games.games.length; i++){
-            //If the pin is equal to one of the game's pin
-            if(params.pin == games.games[i].pin){
+        //Looks for the game with the pin provided by the player
+        const game = games.getGameByPin(params.pin);
+        if(game){
 
-                // seulement si le jeu n'est pas demarré ! gameLive
+            // seulement si le jeu n'est pas demarré ! gameLive
 
-                console.log('connection:gameLive: ' + games.games[i].gameLive);
+            console.log('connection:gameLive: ' + game.gameLive);
 
-                let hostId = games.games[i].hostId; //Get the id of host of game
-                socket.join(params.pin); //Player is joining room based on pin
+            let hostId = game.hostId; //Get the id of host of game
+            socket.join(params.pin); //Player is joining room based on pin
 
-                if(games.games[i].gameLive == true) {
-                    gameAlreadyStarted = true;
-                } else { 
+            if(game.gameLive == true) {
+                gameAlreadyStarted = true;
+            } else {
+            
+                console.log('connection:Player connected to game (' + params.name + ')');
+                players.addPlayer(hostId, socket.id, params.name, 0, params.pin, 0, {}); //add player to game
                 
-                    console.log('connection:Player connected to game (' + params.name + ')');
-                    players.addPlayer(hostId, socket.id, params.name, 0, params.pin, 0, {}); //add player to game
-                    
-                    let playersInGame = players.getPlayers(hostId); //Getting all players in game
-                    
-                    console.log('player-join::(host)updatePlayerLobby::Sending host player data to display, pin '+params.pin);
-                    io.to(params.pin).emit('updatePlayerLobby', playersInGame); //Sending host data to display. host only
-                    // socket.emit non utilisé car on envoie au host
-                }
-                gameFound = true; //Game has been found
+                let playersInGame = players.getPlayers(hostId); //Getting all players in game
+                
+                console.log('player-join::(host)updatePlayerLobby::Sending host player data to display, pin '+params.pin);
+                io.to(params.pin).emit('updatePlayerLobby', playersInGame); //Sending host data to display. host only
+                // socket.emit non utilisé car on envoie au host
             }
+            gameFound = true; //Game has been found
         }
         
         //If the game has not been found
@@ -68,7 +66,7 @@ module.exports = function registerPlayerHandlers({io, socket, on}) {
         let game = player && games.getGame(player.hostId);
         if(player && game){
             socket.join(game.pin);
-            player.playerId = socket.id;//Update player id with socket id
+            players.changePlayerId(player.playerId, socket.id);//Update player id with socket id
             
             let playerData = players.getPlayers(game.hostId);
 
@@ -120,19 +118,19 @@ module.exports = function registerPlayerHandlers({io, socket, on}) {
                 return;
             }
 
-            player.answer = answer;
-            game.playersAnswered += 1;
+            players.setAnswer(player.playerId, answer);
+            games.countAnswer(game.hostId);
 
             //Checks player answer with correct answer
-            if(answer == correctAnswer){
+            if((parseCorrectAnswers(correctAnswer) || []).includes(answer)){
                 // calcul points + bonus
                 let bonus = 0;
                 console.log('answer ok, before scoreCalculation, elapsed=' + elapsed);
                 if (morePoints == 1) bonus = scoreCalculation(socket.id, points, totalTime, totalTime - elapsed);
                 points += bonus;
                 console.log('points=', points);
-                player.score += points;
-                console.log('newscore=' + player.score);
+                const newScore = players.addScore(player.playerId, points);
+                console.log('newscore=' + newScore);
 
                 console.log('call answerResult with points=', points);
                 socket.emit('answerResult', {statut: true, points: points});
@@ -150,7 +148,8 @@ module.exports = function registerPlayerHandlers({io, socket, on}) {
 
             //Checks if all players answered
             if(game.playersAnswered == playerNum.length){
-                game.questionLive = false; //Question has been ended bc players all answered under time
+                games.setQuestionLive(game.hostId, false); //Question has been ended bc players all answered under time
+                updateRanksOnce(game);
                 let playerData = players.getPlayers(game.hostId);
                 //Tell everyone that question is over (playerGame & hostGame)
                 io.to(game.pin).emit('questionOver', {"statut": "allAnswered", playerData: playerData, "correct": correctAnswer, "playersAnswered": game.playersAnswered, "totalPlayers": playerNum.length}); //Tell everyone that question is over

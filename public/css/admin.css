@@ -1,0 +1,118 @@
+/* page "Administration" (admin/index.html) */
+.adminPage {
+    width: 90%;
+    max-width: 1000px;
+    margin: 0 auto 40px auto;
+}
+
+.adminPage .accountBar {
+    color: white;
+    text-align: right;
+    font-size: 16px;
+    padding: 8px 0;
+}
+.adminPage .accountBar a {
+    margin-left: 16px;
+}
+
+.adminSection {
+    background-color: white;
+    color: black;
+    border: 1px solid lightgrey;
+    border-radius: 5px;
+    padding: 10px 20px 20px 20px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+.adminSection h2 {
+    font-weight: 700;
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+.adminTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+.adminTable th, .adminTable td {
+    border: 1px solid lightgrey;
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: middle;
+}
+.adminTable th {
+    background-color: #f2f2f2;
+    font-weight: 700;
+}
+.adminTable .rowInactive td {
+    color: grey;
+}
+
+.adminPage .btn.small {
+    width: auto;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+    margin: 2px 4px 2px 0;
+    display: inline-block;
+    line-height: 32px;
+    text-decoration: none;
+    text-align: center;
+    box-sizing: border-box;
+}
+.adminPage .btn.small:disabled {
+    background-color: lightgrey;
+    cursor: default;
+}
+.adminPage .btnSecondary {
+    background-color: #3A3B3A;
+}
+.adminPage .btnDanger {
+    background-color: #b3261e;
+}
+
+.adminMessage {
+    border-radius: 5px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-weight: 400;
+    background-color: #e3f1dc;
+    color: black;
+    text-align: left;
+}
+.adminMessage.error {
+    background-color: #f9d6d3;
+}
+
+.adminPage select {
+    font-size: 16px;
+    padding: 6px;
+    margin: 4px 0 10px 0;
+}
+
+#logLines {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+    font-family: monospace;
+    font-size: 12px;
+    padding: 10px;
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 10px 0;
+}
+#logLines, #logLines * {
+    font-family: monospace;
+}
+
+.adminLinks a {
+    margin-right: 16px;
+}
+.adminLinks a.link, .adminSection a.link {
+    color: #1a5fb4;
+}
+.adminPage .accountBar a.link {
+    color: white;
+}

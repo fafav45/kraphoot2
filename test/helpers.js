@@ -11,6 +11,7 @@ function setupEnv() {
     process.env.KRAPHOOT_DB_PATH = path.join(dir, 'test.db');
     process.env.KRAPHOOT_SESSION_SECRET = 'test-secret';
     process.env.KRAPHOOT_LOG_PATH = path.join(dir, 'test.log');
+    process.env.KRAPHOOT_PICTURE_PATH = path.join(dir, 'pictures');
     // the process is killed by node --test at the end: remove the temporary database on exit
     process.on('exit', () => {
         try { fs.rmSync(dir, {recursive: true, force: true}); } catch (e) { /* best effort */ }

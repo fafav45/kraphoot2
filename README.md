@@ -62,17 +62,19 @@ L'application est lancée par Passenger (`PassengerStartupFile app.js`). Pour la
 | Dossier | Accès | Contenu |
 | --- | --- | --- |
 | `public/` | Libre | Page d'accueil, interface joueur, images des questions (`public/pictures/`) |
-| `private/` | Utilisateur actif | Création et édition de quiz, lancement et animation des parties, imports |
-| `admin/` | Utilisateur `admin` | Administration des utilisateurs, journal, maintenance |
+| `private/` | Utilisateur actif | Connexion (`/login`), « Mes quiz », création et édition de quiz, lancement et animation des parties, imports |
+| `admin/` | Utilisateur `admin` | Administration : comptes, quiz de chaque compte, journal, données, maintenance |
 
-Routes principales : `/host` (lancer une partie), `/create` (créer un quiz), `/admin` et `/editUsers` (administration), `/logout` (déconnexion).
+Routes principales : `/login` (connexion), `/kptadmin` (« Mes quiz » : lancer, modifier, supprimer, ajouter un quiz, imports et exports du compte), `/admin` (administration), `/host` (lancer une partie), `/logout` (déconnexion). Les anciennes adresses `/create` et `/editUsers` redirigent vers `/kptadmin` et `/admin`.
 
 ## Authentification et sécurité
 
-- La connexion se fait par HTTP Basic. Le serveur pose alors un cookie de session `kpt_session` (HttpOnly, SameSite=Lax, 12 h par défaut, renouvelé à chaque page protégée) qui authentifie aussi les connexions socket.io des animateurs.
+- La connexion se fait par le formulaire `/login` (un navigateur non connecté y est redirigé ; l'en-tête HTTP Basic reste accepté pour les scripts). Le serveur pose alors un cookie de session `kpt_session` (HttpOnly, SameSite=Lax, 12 h par défaut, renouvelé à chaque page protégée) qui authentifie aussi les connexions socket.io des animateurs.
 - Les actions d'animation et d'édition vérifient que l'utilisateur est l'auteur du quiz ou l'admin. Les événements des joueurs ne demandent aucune authentification.
 - Les mots de passe sont hachés côté serveur uniquement.
-- Les requêtes autres que GET venant d'une autre origine sont refusées. Les actions destructrices (`POST /truncate`, `POST /initlog`) exigent en plus l'en-tête `X-Requested-With: fetch`.
+- Supprimer un quiz le désactive (suppression logique) : il disparaît des listes de son auteur mais reste en base, et l'admin peut le réactiver depuis `/admin`. Renommer un compte déplace aussi ses quiz.
+- Les exports sont limités au compte connecté (`/games/export`, `/questions/export` et `/scores/export` ne renvoient tout qu'à l'admin). L'import de questions refuse tout le fichier si une ligne vise un quiz qui n'appartient pas au compte.
+- Les requêtes autres que GET venant d'une autre origine sont refusées. Les actions destructrices (`POST /truncate`, `POST /initlog`, `POST /api/updateGameActive`) exigent en plus l'en-tête `X-Requested-With: fetch`.
 - Ne jamais commiter `.env`, la base `db/kraphoot.db*` ni `phplite.txt` (anciens identifiants).
 
 ## Organisation du code
